@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fb9YonWCC4iYdBdXGR/fmEEHxmvRd1JJCJpj0S+up7w='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xavPZ+biomMSlrKh2+UUz3vrMOM+B46WcelrEK2Q7ls='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Expenses"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Expense Tracker</title>
@@ -44,8 +44,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-off
 .seg.sm button{padding:6px 12px;font-size:13px}
 .tb{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}.tb2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .pn{display:flex;align-items:center;gap:4px;min-width:0}.pn.rg{gap:8px}.pn.rg input{width:auto;min-height:40px}.pl{font-size:17px}
-.pick{position:relative;display:inline-flex;align-items:center;padding:6px 12px;border-radius:10px;margin:0;cursor:pointer;color:var(--ink);font-size:17px;font-weight:700}.pick:hover{background:var(--sf2)}
-.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;cursor:pointer}
+.dpick{position:relative;display:inline-flex;align-items:center;padding:6px 12px;border-radius:10px;margin:0;cursor:pointer;color:var(--ink);font-size:17px;font-weight:700}.dpick:hover{background:var(--sf2)}
+.dpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;cursor:pointer}
 .tb>.seg{max-width:440px}#sForm>.btn{width:100%;margin-top:6px}
 .tabs2{display:flex;gap:24px;border-bottom:1px solid var(--ln);margin:0 0 16px}
 .tabs2 button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 2px;margin-bottom:-1px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}.tabs2 button.on{color:var(--ink);border-color:var(--pri)}
@@ -86,6 +86,24 @@ th:first-child,td:first-child{text-align:left;white-space:normal;min-width:120px
 .pay button.on[data-v=cash]{border-color:var(--cash);color:var(--cash);background:color-mix(in srgb,var(--cash) 12%,var(--sf))}.pay button.on[data-v=bank]{border-color:var(--bank);color:var(--bank);background:color-mix(in srgb,var(--bank) 12%,var(--sf))}
 .pv{padding:10px 12px;background:var(--soft);border-radius:10px;font-size:13.5px;min-height:42px}
 details.dl>summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}details.dl>summary::-webkit-details-marker{display:none}details.dl[open]>summary{margin-bottom:12px}
+.pickwrap{margin-top:2px;min-width:0;max-width:100%}
+.pk-top{font-size:12px;color:var(--mut);margin:2px 2px 6px;font-weight:600}
+.pick{border:1px solid var(--ln);border-radius:12px;background:var(--sf2);max-height:236px;overflow-y:auto;overscroll-behavior:contain;min-width:0;max-width:100%}
+.pk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln);background:transparent;color:var(--ink);padding:10px 12px;font-family:inherit;font-size:14px;cursor:pointer;min-height:56px}
+.pk:last-child{border-bottom:0}
+.pk:hover{background:color-mix(in srgb,var(--pri) 7%,transparent)}
+.pk.on{background:color-mix(in srgb,var(--pri) 13%,transparent);box-shadow:inset 4px 0 0 var(--pri)}
+.pk:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.pk .av{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:color-mix(in srgb,var(--pri) 16%,var(--sf));color:var(--pri)}
+.pk .pb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pk .pb b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .pb small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .un{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--mut);border:1px solid var(--ln);border-radius:10px;padding:2px 9px;background:var(--sf)}
+.pk.on .un{color:var(--pri-ink);background:var(--pri);border-color:var(--pri)}
+.pk mark{background:color-mix(in srgb,var(--cash) 45%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.pk-empty{padding:18px;text-align:center;color:var(--mut);font-size:14px}
+input[type=search]{margin-bottom:6px;-webkit-appearance:none;appearance:none}
+select[hidden]{display:none!important}
 .empty{color:var(--mut);padding:28px 18px;text-align:center}.empty .ic{width:30px;height:30px;margin-bottom:6px}.empty p{margin:0}
 .badge{display:inline-flex;align-items:center;gap:7px;border:1.5px solid currentColor;border-radius:999px;padding:4px 12px;font:600 12.5px inherit;font-family:inherit;cursor:pointer;background:var(--sf)}.badge::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
 .badge.ok{color:var(--ok)}.badge.bad{color:var(--dg)}.badge.busy{color:var(--mut)}
@@ -193,8 +211,8 @@ const PAL=[1,2,3,4,5,6,7,8].map(n=>`var(--c${n})`);
 function rGrp(){const n=id=>S.items.filter(i=>i.g===id).length,g=grp(eg)||{};if(eg&&!g.id)eg=null;
  const tr=p=>kids(p).map(c=>`<div class="lr${eg===c.id?' ed':''}"><div class="m"><b>${esc(c.name)}</b>${n(c.id)?`<small>${n(c.id)} item${n(c.id)>1?'s':''}</small>`:''}</div><button class="iconbtn sm2" data-a="edG" data-v="${c.id}" aria-label="Edit group" title="Edit">${ic('edit')}</button><button class="iconbtn sm2 dgc" data-a="delG" data-v="${c.id}" aria-label="Delete group" title="Delete">${ic('trash')}</button></div>${kids(c.id).length?`<div class="tree">${tr(c.id)}</div>`:''}`).join('');
  $('#grp').innerHTML=`<div class="ph"><h2 class="pt">Groups</h2><p class="ps">Categories for your items. Groups can sit inside other groups, like Food › Fruits › Banana.</p></div>
- <div class="cols2"><div class="card"><h2>${eg?'Edit group':'New group'}</h2><div class="fg"><div><label>Name</label><input id="gn" value="${esc(g.name||'')}" placeholder="Fruits, Banana, Packed food…"></div><div><label>Inside</label><select id="gp">${opts(eg?(g.p||''):gpl,eg||null)}</select></div><div class="row"><button class="btn sp" data-a="saveG">${eg?'Save changes':ic('plus')+'Add group'}</button>${eg?'<button class="btn sec" data-a="cnG">Cancel</button>':''}</div></div></div>
- <div class="card"><h2>Your groups</h2>${tr(null)||'<div class="empty">No groups yet</div>'}<p class="hint" style="margin:10px 0 0">Deleting a group moves its sub-groups, items and expenses up to its parent.</p></div></div>`}
+ <div class="cols2"><div class="card"><h2>${eg?'Edit group':'New group'}</h2><div class="fg"><div><label>Name</label><input id="gn" value="${esc(g.name||'')}" placeholder="Fruits, Banana, Packed food…"></div><div><label>Inside</label><select id="gp" hidden>${opts(eg?(g.p||''):gpl,eg||null)}</select><input id="gpQ" type="search" placeholder="Search groups…" autocomplete="off" aria-label="Search groups"><div class="pickwrap" id="gpPick"></div></div><div class="row"><button class="btn sp" data-a="saveG">${eg?'Save changes':ic('plus')+'Add group'}</button>${eg?'<button class="btn sec" data-a="cnG">Cancel</button>':''}</div></div></div>
+ <div class="card"><h2>Your groups</h2>${tr(null)||'<div class="empty">No groups yet</div>'}<p class="hint" style="margin:10px 0 0">Deleting a group moves its sub-groups, items and expenses up to its parent.</p></div></div>`;pickInit('gp')}
 A.cnG=()=>{eg=null;rGrp()};
 A.saveG=()=>{const n=$('#gn').value.trim();if(!n)return toast('Enter a group name');const p=$('#gp').value||null;
  if(eg){if(p&&desc(eg).includes(p))return toast('A group cannot be placed inside itself');const g=grp(eg);g.name=n;g.p=p;eg=null;toast('Group updated')}else{gpl=p||'';S.groups.push({id:uid(),name:n,p});toast('Group added')}save();rGrp()};
@@ -205,8 +223,8 @@ A.delG=id=>{const g=grp(id);if(g)ask(`Delete the group "${g.name}"? Its sub-grou
 const iRows=()=>{const q=($('#iS')?.value||'').toLowerCase(),l=S.items.filter(i=>i.name.toLowerCase().includes(q)||path(i.g).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
  return l.map(i=>`<div class="lr"><div class="m"><b>${esc(i.name)}</b><small>${esc(path(i.g))}</small></div><span class="tag">${UL[i.un]}</span><button class="iconbtn sm2" data-a="edI" data-v="${i.id}" aria-label="Edit item" title="Edit">${ic('edit')}</button><button class="iconbtn sm2 dgc" data-a="delI" data-v="${i.id}" aria-label="Delete item" title="Delete">${ic('trash')}</button></div>`).join('')||'<div class="empty">No items found</div>'};
 function rItm(){const i=itm(ei)||{};$('#itm').innerHTML=`<div class="ph"><h2 class="pt">Items</h2><p class="ps">Things you buy. Each item belongs to a group and is counted in kg, litres or units.</p></div>
- <div class="cols2"><div class="card"><h2>${ei?'Edit item':'New item'}</h2><div class="fg"><div><label>Item name</label><input id="iN" value="${esc(i.name||'')}" placeholder="Banana, Milk, Eggs…"></div><div><label>Group</label><select id="iG">${opts(i.g||igl,null,'— Other expenses (no group) —')}</select></div><div><label>Counted in</label><select id="iU">${Object.keys(UO).filter(u=>!['g','ml'].includes(u)||u===i.un).map(u=>`<option value="${u}"${(i.un||'kg')===u?' selected':''}>${UO[u]}</option>`).join('')}</select></div><p class="hint" style="margin:0">Pick kg, litres or plain units. When you log a purchase you can still enter smaller amounts (e.g. 500 g for a kg item).</p><div class="row"><button class="btn sp" data-a="saveI">${ei?'Save changes':'Save item'}</button>${ei?'<button class="btn sec" data-a="cnI">Cancel</button>':''}</div></div></div>
- <div class="card"><div class="row" style="margin-bottom:6px"><h2 class="sp" style="margin:0">Saved items (${S.items.length})</h2><input id="iS" placeholder="Search…" style="width:150px"></div><div id="iT">${iRows()}</div></div></div>`}
+ <div class="cols2"><div class="card"><h2>${ei?'Edit item':'New item'}</h2><div class="fg"><div><label>Item name</label><input id="iN" value="${esc(i.name||'')}" placeholder="Banana, Milk, Eggs…"></div><div><label>Group</label><select id="iG" hidden>${opts(i.g||igl,null,'— Other expenses (no group) —')}</select><input id="iGQ" type="search" placeholder="Search groups…" autocomplete="off" aria-label="Search groups"><div class="pickwrap" id="iGPick"></div></div><div><label>Counted in</label><select id="iU">${Object.keys(UO).filter(u=>!['g','ml'].includes(u)||u===i.un).map(u=>`<option value="${u}"${(i.un||'kg')===u?' selected':''}>${UO[u]}</option>`).join('')}</select></div><p class="hint" style="margin:0">Pick kg, litres or plain units. When you log a purchase you can still enter smaller amounts (e.g. 500 g for a kg item).</p><div class="row"><button class="btn sp" data-a="saveI">${ei?'Save changes':'Save item'}</button>${ei?'<button class="btn sec" data-a="cnI">Cancel</button>':''}</div></div></div>
+ <div class="card"><div class="row" style="margin-bottom:6px"><h2 class="sp" style="margin:0">Saved items (${S.items.length})</h2><input id="iS" placeholder="Search…" style="width:150px"></div><div id="iT">${iRows()}</div></div></div>`;pickInit('iG')}
 A.saveI=()=>{const n=$('#iN').value.trim();if(!n)return toast('Enter an item name');igl=$('#iG').value;const o={name:n,g:igl||null,un:$('#iU').value};if(ei)Object.assign(itm(ei),o);else S.items.push({id:uid(),...o});ei=null;save();rItm();toast('Item saved')};
 A.edI=v=>{ei=v;rItm();scrollTo(0,0)};A.cnI=()=>{ei=null;rItm()};
 const _delI=id=>{const i=itm(id);S.exp.forEach(e=>{if(e.item===id){e.cat=i.g||null;e.nm=i.name;delete e.item}});S.items=S.items.filter(x=>x.id!==id);save();rItm()};
@@ -216,12 +234,12 @@ function rLog(){const t=today(),mo=S.exp.filter(e=>e.date.startsWith(t.slice(0,7
  $('#log').innerHTML=`<div class="lw"><div class="ph"><h2 class="pt">Log expense</h2></div>
  ${availCard(`<div><span class="k">Spent today</span><b>${fm(sum(S.exp.filter(e=>e.date===t)))}</b></div>`)}
  <div class="card" id="lf"><div class="amtw"><span class="rs">₹</span><input id="la" class="amt" type="number" min="0" step="any" inputmode="decimal" placeholder="0" aria-label="Amount paid"></div><div class="fg">${S.items.length?'':'<p class="hint" style="margin:0">No items yet. Add your items first, then log what you spent on them.</p>'}
- <div><label>Item</label><select id="lI" data-c="lI"><option value="">— Choose an item —</option>${S.items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select></div>
+ <div><label>Item</label><select id="lI" data-c="lI" hidden><option value="">— Choose an item —</option>${S.items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select><input id="lIQ" type="search" placeholder="Search saved items…" autocomplete="off" aria-label="Search saved items"><div class="pickwrap" id="lIPick"></div></div>
  <div class="f2" id="lQ"><div><label>Quantity</label><input id="lq" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 2"></div><div><label>Unit</label><select id="lu"></select></div></div>
  <div class="pv" id="lp"></div>
  <div><label>Paid by</label><div class="pay" id="lm"><button data-a="lm" data-v="cash" class="${lm==='cash'?'on':''}">${ic('cash')}Cash</button><button data-a="lm" data-v="bank" class="${lm==='bank'?'on':''}">${ic('bank')}Bank</button></div></div>
  <div class="f2"><div><label>Date</label><input id="ld" type="date" value="${ld}"></div><div><label>Note</label><input id="ln" placeholder="Optional"></div></div>
- <button class="btn lg" data-a="addE">Save expense</button></div></div></div>`;lSync()}
+ <button class="btn lg" data-a="addE">Save expense</button></div></div></div>`;pickInit('lI');lSync()}
 function lSync(){const i=itm($('#lI').value);$('#lu').innerHTML=i?FU[U[i.un][0]].map(u=>`<option value="${u}"${u===i.un?' selected':''}>${UL[u]}</option>`).join(''):'';lPrev()}
 function lPrev(){const i=itm($('#lI').value),a=+$('#la').value,q=+$('#lq').value;let h=i?esc(path(i.g)):'Choose an item to see its group';
  if(i&&q>0&&a>0){const[f,m]=U[$('#lu').value],b=q*m,p=f==='n'?a/b:a/b*1000;h+=`<br>${fq(b,f)} for ${fm(a)} → <b>${fm(p)}/${f==='w'?'kg':f==='v'?'L':'unit'}</b>`}$('#lp').innerHTML=h}
@@ -235,7 +253,7 @@ A.del=id=>{const e=S.exp.find(x=>x.id===id);if(e)ask(`Delete this expense (${ela
 
 const SEGP=[['day','Day'],['week','Week'],['month','Month'],['year','Year'],['all','All'],['custom','Range']];
 function rRec(){const ex=fl(),tot=sum(ex),cash=cashSum(ex),bank=tot-cash,nd=new Set(ex.map(e=>e.date)).size,nav=['day','week','month','year'].includes(rMode);
- let h=`<div class="tb"><div class="seg sm">${SEGP.map(x=>`<button data-a="rm" data-v="${x[0]}" class="${rMode===x[0]?'on':''}">${x[1]}</button>`).join('')}</div><div class="tb2">${nav?`<div class="pn"><button class="iconbtn" data-a="pv" aria-label="Previous">${ic('left')}</button><label class="pick"><span>${esc(plabel())}</span><input type="date" data-c="rA" value="${anchor}" aria-label="Pick a date"></label><button class="iconbtn" data-a="nx" aria-label="Next">${ic('right')}</button></div>`:rMode==='custom'?`<div class="pn rg"><input type="date" data-c="cf" value="${cf}"><span>to</span><input type="date" data-c="cu" value="${cu}"></div>`:'<div class="pn"><b class="pl">All time</b></div>'}
+ let h=`<div class="tb"><div class="seg sm">${SEGP.map(x=>`<button data-a="rm" data-v="${x[0]}" class="${rMode===x[0]?'on':''}">${x[1]}</button>`).join('')}</div><div class="tb2">${nav?`<div class="pn"><button class="iconbtn" data-a="pv" aria-label="Previous">${ic('left')}</button><label class="dpick"><span>${esc(plabel())}</span><input type="date" data-c="rA" value="${anchor}" aria-label="Pick a date"></label><button class="iconbtn" data-a="nx" aria-label="Next">${ic('right')}</button></div>`:rMode==='custom'?`<div class="pn rg"><input type="date" data-c="cf" value="${cf}"><span>to</span><input type="date" data-c="cu" value="${cu}"></div>`:'<div class="pn"><b class="pl">All time</b></div>'}
  <div class="seg sm">${[['all','All'],['cash','Cash'],['bank','Bank']].map(x=>`<button data-a="mf" data-v="${x[0]}" class="${mf===x[0]?'on':''}">${x[0]==='all'?'All':ic(x[0])+x[1]}</button>`).join('')}</div></div></div>
  <div class="tabs2"><button data-a="rv" data-v="sum" class="${rv==='sum'?'on':''}">Summary</button><button data-a="rv" data-v="days" class="${rv==='days'?'on':''}">Entries</button></div>`;
  if(!ex.length)h+=`<div class="card empty">${ic('chart')}<p>No expenses for ${esc(plabel())}${mf==='all'?'':' paid by '+mf}.</p></div>`;
@@ -393,6 +411,35 @@ A.saveB=()=>{const dv=$('#bT').value;if(!dv)return toast('Pick a date and time')
 A.delB=id=>{const c=S.bal.find(x=>x.id===id);if(c)ask(`Delete this ${c.mode} balance entry (${fm(c.amt)}, ${fmT(c.ts)})? Balances are recalculated from the entry before it.`,()=>{S.bal=S.bal.filter(x=>x.id!==id);save();rBal()})};
 function adjCard(){const r=range(),l=S.bal.filter(c=>c.diff&&(!r||(c.date>=r[0]&&c.date<=r[1]))&&(mf==='all'||c.mode===mf));if(!l.length)return'';const m={};l.forEach(c=>{const k=c.why||'Unknown';(m[k]=m[k]||{n:0,t:0}).n++;m[k].t+=c.diff});
  return`<div class="card"><h2>Balance adjustments</h2>${Object.keys(m).map(k=>`<div class="lr"><div class="m"><b>${esc(k)}</b><small>${m[k].n} time${m[k].n>1?'s':''}</small></div><b class="${m[k].t<0?'neg':'pos'}">${sgn(m[k].t)}</b></div>`).join('')}<p class="hint" style="margin:10px 0 0">Differences between the balance the app expected and the balance you logged.</p></div>`}
+/* ---------- search box + list picker (same as the calorie tracker) ---------- */
+const byId=id=>document.getElementById(id);
+function hl(name,q){if(!q)return esc(name);const i=name.toLowerCase().indexOf(q);return i<0?esc(name):esc(name.slice(0,i))+"<mark>"+esc(name.slice(i,i+q.length))+"</mark>"+esc(name.slice(i+q.length))}
+const grpRowsFor=(none,skip)=>[{id:'',name:none[0],sub:none[1],tag:''},...S.groups.filter(g=>!(skip&&desc(skip).includes(g.id))).sort((a,b)=>path(a.id).localeCompare(path(b.id))).map(g=>({id:g.id,name:g.name,sub:g.p?path(g.p):'Top level',tag:(n=>n?n+(n>1?' items':' item'):'')(S.items.filter(i=>i.g===g.id).length)}))];
+const PK={
+ lI:{one:'item',noun:'saved item',empty:'No saved items yet. Add some in the Items tab.',rows:()=>S.items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>({id:i.id,name:i.name,sub:path(i.g),tag:UL[i.un]}))},
+ iG:{one:'group',noun:'group',empty:'No groups yet.',rows:()=>grpRowsFor(['Other expenses','Not in any group'])},
+ gp:{one:'group',noun:'group',empty:'No groups yet.',rows:()=>grpRowsFor(['Top level','Not inside another group'],eg)}
+};
+function renderPick(sel){const box=byId(sel.id+"Pick");if(!box)return;const C=PK[sel.id];
+  const q=(sel.dataset.q||"").trim().toLowerCase(),all=C.rows(),selId=sel.value,hasSel=all.some(x=>x.id===selId),collapsed=!q&&hasSel&&sel.dataset.open!=="1";
+  const list=collapsed?all.filter(x=>x.id===selId):q?all.filter(x=>x.name.toLowerCase().includes(q)):all;
+  const old=box.querySelector(".pick"),keep=old?old.scrollTop:0;
+  const top=collapsed?`Selected ${C.one}. Tap it to see all ${all.length}, or just start typing to search.`:list.length===all.length?`${all.length} ${C.noun}${all.length===1?"":"s"}`:`Showing ${list.length} of ${all.length}`;
+  const rows=list.map(x=>{const on=x.id===selId&&hasSel,tg=collapsed?"Change":x.tag;
+    return`<button type="button" class="pk${on?" on":""}" role="option" aria-selected="${on}" data-id="${esc(x.id)}"><span class="av">${esc(x.name.charAt(0).toUpperCase())}</span><span class="pb"><b>${hl(x.name,q)}</b><small>${esc(x.sub||"")}</small></span>${tg?`<span class="un">${esc(tg)}</span>`:""}</button>`});
+  box.innerHTML=`<div class="pk-top">${esc(top)}</div><div class="pick" role="listbox" aria-label="${C.noun}s">${rows.join("")||`<div class="pk-empty">${all.length===0?C.empty:"No matches"}</div>`}</div>`;
+  const lb=box.querySelector(".pick");lb.scrollTop=keep;
+  lb.querySelectorAll(".pk").forEach(b=>b.onclick=()=>{const id=b.dataset.id,qi=byId(sel.id+"Q");
+    if(collapsed){sel.dataset.open="1";renderPick(sel);qi.focus();return}
+    const before=sel.value;sel.value=id;sel.dataset.q="";sel.dataset.open="";qi.value="";
+    if(before!==id)sel.dispatchEvent(new Event("change",{bubbles:true}));renderPick(sel);qi.focus()});
+  lb.addEventListener("keydown",e=>{if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;const r=[...lb.querySelectorAll(".pk")],k=r.indexOf(document.activeElement);if(k<0)return;e.preventDefault();(r[k+(e.key==="ArrowDown"?1:-1)]||r[k]).focus()});
+  const on=lb.querySelector(".pk.on");if(on&&!collapsed){const t=on.offsetTop,bt=t+on.offsetHeight;if(t<lb.scrollTop)lb.scrollTop=t;else if(bt>lb.scrollTop+lb.clientHeight)lb.scrollTop=bt-lb.clientHeight}}
+function bindSearch(sel){const qi=byId(sel.id+"Q"),first=()=>byId(sel.id+"Pick").querySelector(".pk");
+  qi.addEventListener("input",()=>{sel.dataset.q=qi.value;sel.dataset.open="";renderPick(sel);const lb=byId(sel.id+"Pick").querySelector(".pick");if(lb)lb.scrollTop=0});
+  qi.addEventListener("click",()=>{if(!qi.value&&sel.dataset.open!=="1"){sel.dataset.open="1";renderPick(sel)}});
+  qi.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const f=first();if(f)f.click()}else if(e.key==="ArrowDown"){const f=first();if(f){e.preventDefault();f.focus()}}})}
+const pickInit=id=>{const s=byId(id);renderPick(s);bindSearch(s)};
 const R={grp:rGrp,itm:rItm,log:rLog,bal:rBal,rec:rRec,syn:rSyn};
 function render(){$$('[data-a=tab]').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));$$('section').forEach(s=>s.classList.toggle('on',s.id===tab));R[tab]()}
 A.tab=v=>{tab=v;render();scrollTo(0,0)};
