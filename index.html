@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nrrVXf6TtEM1E+NvffnCNtnDkPkfc95H0ig+12JP8Yw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fb9YonWCC4iYdBdXGR/fmEEHxmvRd1JJCJpj0S+up7w='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Expenses"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Expense Tracker</title>
@@ -75,6 +75,8 @@ th:first-child,td:first-child{text-align:left;white-space:normal;min-width:120px
 .mi.cash{color:var(--cash);background:color-mix(in srgb,var(--cash) 15%,transparent)}.mi.bank{color:var(--bank);background:color-mix(in srgb,var(--bank) 15%,transparent)}
 .lr{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--ln)}.lr:last-child{border:0}.lr .m{flex:1;min-width:0}.lr .m b{font-weight:600}.lr input{min-height:38px}
 .tag{background:var(--sf2);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;color:var(--mut);flex:none}
+.lr.ed{background:var(--soft);border-radius:10px;padding-left:10px;padding-right:6px}
+.neg{color:var(--dg)!important}.pos{color:var(--ok)}.mut{color:var(--mut)!important}.lnk{color:var(--pri);font-weight:600;cursor:pointer;text-decoration:underline}.dfw{text-align:right;flex:none}.dfw b{display:block}.bp{display:none}.rs2{display:grid;gap:8px;margin-top:8px}.sumc .sl small{font-weight:400}
 .tree{padding-left:14px;border-left:2px solid var(--ln);margin-left:8px}
 .lw{max-width:560px;margin:0 auto}.sumc .r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sumc b{display:block;font-size:24px;font-weight:700;letter-spacing:-.01em}.sumc .bar{margin-top:14px}
 .amtw{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 0 16px;border-bottom:2px solid var(--ln);margin-bottom:18px}.amtw:focus-within{border-color:var(--pri)}
@@ -91,8 +93,8 @@ details.dl>summary{cursor:pointer;font-weight:600;list-style:none;display:flex;a
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;font-weight:600;max-width:90vw}#toast.on{opacity:1}
 svg text{fill:var(--ink);font-weight:700}
 @media(max-width:760px){header{flex-wrap:wrap;padding:10px 14px 8px;gap:8px}.hr{margin-left:auto}h1{font-size:17px}.hm{display:none}.badge{max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}.badge::before{display:inline-block;margin-right:6px}
-nav{order:3;flex-basis:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0}
-nav button{flex-direction:column;justify-content:center;gap:2px;padding:6px 2px;border-radius:12px;font-size:11.5px;min-width:0;white-space:nowrap}nav button .ic{width:20px;height:20px}
+nav{order:3;flex-basis:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:0}
+nav button{flex-direction:column;justify-content:center;gap:2px;padding:6px 1px;border-radius:12px;font-size:11px;min-width:0;white-space:nowrap}nav button .ic{width:20px;height:20px}
 main{padding:16px 14px 40px}.cols2{grid-template-columns:minmax(0,1fr)}.card{padding:16px;border-radius:14px}input,select,textarea{font-size:16px}.pt{font-size:22px}.big2{font-size:32px}
 .seg.sm{overflow-x:auto}.seg.sm button{padding:6px 8px}.tb>.seg{width:100%;max-width:none}.tb2{flex-direction:column;align-items:stretch}.pn{justify-content:space-between}.tb2 .seg{width:100%}}
 </style></head><body>
@@ -113,11 +115,12 @@ main{padding:16px 14px 40px}.cols2{grid-template-columns:minmax(0,1fr)}.card{pad
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
 <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
 <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4zM3 5v14a2 2 0 0 0 2 2h15V7"/><path d="M16 13.5h.01"/></symbol>
 </defs></svg>
 <header><div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--pri)"/><circle cx="19.5" cy="19.5" r="8" fill="#f2b64e"/><circle cx="14" cy="14" r="8.5" fill="var(--pri-ink)"/><text x="14" y="18.3" text-anchor="middle" style="font:700 11.5px system-ui,sans-serif;fill:var(--pri)">₹</text></svg><h1>Expense<span class="hm"> Tracker</span></h1></div>
-<nav><button data-a="tab" data-v="grp"><svg class="ic"><use href="#i-folder"/></svg>Groups</button><button data-a="tab" data-v="itm"><svg class="ic"><use href="#i-tag"/></svg>Items</button><button data-a="tab" data-v="log"><svg class="ic"><use href="#i-plus"/></svg>Log</button><button data-a="tab" data-v="rec"><svg class="ic"><use href="#i-chart"/></svg>Records</button><button data-a="tab" data-v="syn"><svg class="ic"><use href="#i-refresh"/></svg>Sync</button></nav>
+<nav><button data-a="tab" data-v="grp"><svg class="ic"><use href="#i-folder"/></svg>Groups</button><button data-a="tab" data-v="itm"><svg class="ic"><use href="#i-tag"/></svg>Items</button><button data-a="tab" data-v="log"><svg class="ic"><use href="#i-plus"/></svg>Log</button><button data-a="tab" data-v="bal"><svg class="ic"><use href="#i-wallet"/></svg>Balance</button><button data-a="tab" data-v="rec"><svg class="ic"><use href="#i-chart"/></svg>Records</button><button data-a="tab" data-v="syn"><svg class="ic"><use href="#i-refresh"/></svg>Sync</button></nav>
 <div class="hr"><button class="badge bad" id="syncBadge" type="button" data-a="tab" data-v="syn">Not connected</button><button class="iconbtn" id="themeBtn" type="button" data-a="theme" aria-label="Switch light or dark theme"></button></div></header>
-<main><section id="grp"></section><section id="itm"></section><section id="log"></section><section id="rec"></section><section id="syn"></section></main>
+<main><section id="grp"></section><section id="itm"></section><section id="log"></section><section id="bal"></section><section id="rec"></section><section id="syn"></section></main>
 <div id="modal"><div class="mb"><p id="mMsg"></p><div class="row"><button class="btn dg" id="mYes">Yes</button><button class="btn sec" id="mNo">Cancel</button></div></div></div>
 <div id="toast"></div>
 <script>
@@ -130,14 +133,15 @@ const fm=n=>'₹'+(+n).toLocaleString('en-IN',{maximumFractionDigits:2}),sum=a=>
 const fq=(q,f)=>{const r=x=>+x.toFixed(2);return f==='w'?(q>=1000?r(q/1000)+' kg':r(q)+' g'):f==='v'?(q>=1000?r(q/1000)+' L':r(q)+' ml'):r(q)+(q===1?' unit':' units')};
 const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 const st=(v,l,c,k)=>`<div class="st${k?' '+k:''}"><b${c?` class="${c}"`:''}>${v}</b><span>${l}</span></div>`;
-const SID=/^[A-Za-z0-9_-]{1,64}$/,UNS=['g','kg','ml','l','unit'],COLS=['groups','items','exp'];
-const cs=(v,n=120)=>String(v==null?'':v).slice(0,n),cn=(v,m=1e12)=>{v=+v;return Number.isFinite(v)?Math.min(Math.max(v,0),m):0},sid=v=>v!=null&&v!=='null'&&SID.test(String(v))?String(v):null;
+const SID=/^[A-Za-z0-9_-]{1,64}$/,UNS=['g','kg','ml','l','unit'],COLS=['groups','items','exp','bal'];
+const cs2=v=>{v=+v;return Number.isFinite(v)?Math.max(-1e12,Math.min(1e12,v)):0},cs=(v,n=120)=>String(v==null?'':v).slice(0,n),cn=(v,m=1e12)=>{v=+v;return Number.isFinite(v)?Math.min(Math.max(v,0),m):0},sid=v=>v!=null&&v!=='null'&&SID.test(String(v))?String(v):null;
 function cleanRec(c,r){if(!r||typeof r!=='object'||!sid(r.id))return null;const o={id:String(r.id)};
  if(c==='groups'){o.name=cs(r.name);o.p=sid(r.p)}
  else if(c==='items'){o.name=cs(r.name);o.g=sid(r.g);o.un=UNS.includes(r.un)?r.un:'kg'}
- else{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date)))return null;Object.assign(o,{amt:cn(r.amt,1e9),date:String(r.date),mode:r.mode==='bank'?'bank':'cash',note:cs(r.note,200),cat:sid(r.cat)});if(sid(r.item))o.item=String(r.item);if(r.nm)o.nm=cs(r.nm);if(+r.q>0&&['w','v','n'].includes(r.f)){o.f=r.f;o.q=cn(r.q,1e9)}}
+ else if(c==='bal'){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))||!(+r.ts>0))return null;Object.assign(o,{ts:cn(r.ts,4e12),date:String(r.date),mode:r.mode==='bank'?'bank':'cash',amt:cs2(r.amt),why:cs(r.why,80),note:cs(r.note,200)});o.exp=r.exp==null?null:cs2(r.exp);o.diff=r.diff==null?null:cs2(r.diff)}
+ else{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date)))return null;Object.assign(o,{amt:cn(r.amt,1e9),date:String(r.date),mode:r.mode==='bank'?'bank':'cash',note:cs(r.note,200),cat:sid(r.cat)});if(sid(r.item))o.item=String(r.item);if(r.nm)o.nm=cs(r.nm);if(+r.t>0)o.t=cn(r.t,4e12);if(+r.q>0&&['w','v','n'].includes(r.f)){o.f=r.f;o.q=cn(r.q,1e9)}}
  if(r.u!==undefined)o.u=cn(r.u,4e12);return o}
-function cleanDel(d){const o={};if(d&&typeof d==='object')Object.keys(d).forEach(k=>{const v=d[k];if(/^(groups|items|exp):[A-Za-z0-9_.:-]{1,64}$/.test(k)&&v&&typeof v==='object'&&/^(core|\d{4}-\d{2})$/.test(String(v.f))&&Number.isFinite(+v.t))o[k]={t:+v.t,f:String(v.f)}});return o}
+function cleanDel(d){const o={};if(d&&typeof d==='object')Object.keys(d).forEach(k=>{const v=d[k];if(/^(groups|items|exp|bal):[A-Za-z0-9_.:-]{1,64}$/.test(k)&&v&&typeof v==='object'&&/^(core|\d{4}-\d{2})$/.test(String(v.f))&&Number.isFinite(+v.t))o[k]={t:+v.t,f:String(v.f)}});return o}
 const cleanState=o=>{o=o||{};const r={del:cleanDel(o.del)};COLS.forEach(c=>{r[c]=(Array.isArray(o[c])?o[c]:[]).map(x=>cleanRec(c,x)).filter(Boolean)});return r};
 const cleanFile=o=>{const rec={};COLS.forEach(c=>{rec[c]=(o&&o.rec&&Array.isArray(o.rec[c])?o.rec[c]:[]).map(x=>cleanRec(c,x)).filter(Boolean)});return{v:1,rec,del:cleanDel(o&&o.del)}};
 const fixU=j=>(j.items||[]).forEach(i=>{if(i&&typeof i.u==='string'){i.un=i.u;delete i.u}});
@@ -152,7 +156,7 @@ function seed(){const m={};[['Food'],['Fruits','Food'],['Banana','Fruits'],['Rob
 const SK=K+'sync';let cfg={shas:{},dirty:[],pend:0,last:0},shadow={};
 try{const r=localStorage.getItem(SK);if(r)cfg=Object.assign(cfg,JSON.parse(r))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(SK,JSON.stringify(cfg))}catch(e){}};
-const keyOf=(c,r)=>c+':'+r.id,fileOf=(c,r)=>c==='exp'?r.date.slice(0,7):'core';
+const keyOf=(c,r)=>c+':'+r.id,fileOf=(c,r)=>c==='exp'||c==='bal'?r.date.slice(0,7):'core';
 const sigOf=(c,r)=>{const o=Object.assign({},r);delete o.u;return JSON.stringify(o,Object.keys(o).sort())};
 const rebuildShadow=()=>{shadow={};COLS.forEach(c=>S[c].forEach(r=>{shadow[keyOf(c,r)]={sig:sigOf(c,r),file:fileOf(c,r)}}))};
 const markDirty=f=>{if(!cfg.dirty.includes(f)){cfg.dirty.push(f);saveCfg()}};
@@ -184,22 +188,17 @@ function range(){const a=pd(anchor);if(rMode==='all')return null;if(rMode==='day
  if(rMode==='year')return[a.getFullYear()+'-01-01',a.getFullYear()+'-12-31'];return[cf,cu]}
 function step(n){const a=pd(anchor);if(rMode==='day')a.setDate(a.getDate()+n);else if(rMode==='week')a.setDate(a.getDate()+7*n);else if(rMode==='month'){a.setDate(1);a.setMonth(a.getMonth()+n)}else if(rMode==='year')a.setFullYear(a.getFullYear()+n);anchor=ds(a)}
 const fl=()=>{const r=range();return S.exp.filter(e=>(!r||(e.date>=r[0]&&e.date<=r[1]))&&(mf==='all'||e.mode===mf))};
-function buckets(ex){let r=range();if(!r){const d=S.exp.map(e=>e.date).sort();r=[d[0]||today(),d[d.length-1]||today()]}
- const mo=(pd(r[1])-pd(r[0]))/864e5>62,k=[],c=pd(r[0]);
- if(mo){c.setDate(1);while(ds(c)<=r[1]){k.push(ds(c).slice(0,7));c.setMonth(c.getMonth()+1)}}else while(ds(c)<=r[1]){k.push(ds(c));c.setDate(c.getDate()+1)}
- return k.map(x=>{const l=ex.filter(e=>e.date.startsWith(x));return{k:x,c:sum(l.filter(e=>e.mode==='cash')),b:sum(l.filter(e=>e.mode==='bank'))}})}
-function chart(ex){const b=buckets(ex),mx=Math.max(1,...b.map(x=>x.c+x.b)),sp=Math.ceil(b.length/10);
- return`<div class="chart">${b.map(x=>{const t=x.c+x.b;return`<div class="bc" title="${x.k}: ${fm(t)}" style="height:${t/mx*100}%"><i style="flex:1;background:var(--cash)"></i><i style="height:${t?x.b/t*100:0}%;background:var(--bank)"></i></div>`}).join('')}</div><div class="lbls">${b.map((x,i)=>`<span>${i%sp===0?x.k.slice(x.k.length>7?8:5):''}</span>`).join('')}</div>`}
 const PAL=[1,2,3,4,5,6,7,8].map(n=>`var(--c${n})`);
 
-function rGrp(){const n=id=>S.items.filter(i=>i.g===id).length;
- const tr=p=>kids(p).map(c=>`<div class="lr">${eg===c.id?`<input id="rn" value="${esc(c.name)}"><button class="btn sm" data-a="rnG" data-v="${c.id}">Save</button><button class="btn sec sm" data-a="cnG">Cancel</button>`:`<div class="m"><b>${esc(c.name)}</b>${n(c.id)?`<small>${n(c.id)} item${n(c.id)>1?'s':''}</small>`:''}</div><button class="iconbtn sm2" data-a="edG" data-v="${c.id}" aria-label="Rename group" title="Rename">${ic('edit')}</button><button class="iconbtn sm2 dgc" data-a="delG" data-v="${c.id}" aria-label="Delete group" title="Delete">${ic('trash')}</button>`}</div>${kids(c.id).length?`<div class="tree">${tr(c.id)}</div>`:''}`).join('');
+function rGrp(){const n=id=>S.items.filter(i=>i.g===id).length,g=grp(eg)||{};if(eg&&!g.id)eg=null;
+ const tr=p=>kids(p).map(c=>`<div class="lr${eg===c.id?' ed':''}"><div class="m"><b>${esc(c.name)}</b>${n(c.id)?`<small>${n(c.id)} item${n(c.id)>1?'s':''}</small>`:''}</div><button class="iconbtn sm2" data-a="edG" data-v="${c.id}" aria-label="Edit group" title="Edit">${ic('edit')}</button><button class="iconbtn sm2 dgc" data-a="delG" data-v="${c.id}" aria-label="Delete group" title="Delete">${ic('trash')}</button></div>${kids(c.id).length?`<div class="tree">${tr(c.id)}</div>`:''}`).join('');
  $('#grp').innerHTML=`<div class="ph"><h2 class="pt">Groups</h2><p class="ps">Categories for your items. Groups can sit inside other groups, like Food › Fruits › Banana.</p></div>
- <div class="cols2"><div class="card"><h2>New group</h2><div class="fg"><div><label>Name</label><input id="gn" placeholder="Fruits, Banana, Packed food…"></div><div><label>Inside</label><select id="gp">${opts(gpl)}</select></div><button class="btn" data-a="addG">${ic('plus')}Add group</button></div></div>
+ <div class="cols2"><div class="card"><h2>${eg?'Edit group':'New group'}</h2><div class="fg"><div><label>Name</label><input id="gn" value="${esc(g.name||'')}" placeholder="Fruits, Banana, Packed food…"></div><div><label>Inside</label><select id="gp">${opts(eg?(g.p||''):gpl,eg||null)}</select></div><div class="row"><button class="btn sp" data-a="saveG">${eg?'Save changes':ic('plus')+'Add group'}</button>${eg?'<button class="btn sec" data-a="cnG">Cancel</button>':''}</div></div></div>
  <div class="card"><h2>Your groups</h2>${tr(null)||'<div class="empty">No groups yet</div>'}<p class="hint" style="margin:10px 0 0">Deleting a group moves its sub-groups, items and expenses up to its parent.</p></div></div>`}
 A.cnG=()=>{eg=null;rGrp()};
-A.addG=()=>{const n=$('#gn').value.trim();if(!n)return;gpl=$('#gp').value;S.groups.push({id:uid(),name:n,p:gpl||null});save();rGrp()};
-A.edG=v=>{eg=v;rGrp();$('#rn').focus()};A.rnG=v=>{const n=$('#rn').value.trim();if(n)grp(v).name=n;eg=null;save();rGrp()};
+A.saveG=()=>{const n=$('#gn').value.trim();if(!n)return toast('Enter a group name');const p=$('#gp').value||null;
+ if(eg){if(p&&desc(eg).includes(p))return toast('A group cannot be placed inside itself');const g=grp(eg);g.name=n;g.p=p;eg=null;toast('Group updated')}else{gpl=p||'';S.groups.push({id:uid(),name:n,p});toast('Group added')}save();rGrp()};
+A.edG=v=>{eg=v;rGrp();scrollTo(0,0);$('#gn').focus()};
 const _delG=id=>{const g=grp(id),p=g.p||null;S.groups.forEach(x=>{if(x.p===id)x.p=p});S.items.forEach(i=>{if(i.g===id)i.g=p});S.exp.forEach(e=>{if(e.cat===id)e.cat=p});S.groups=S.groups.filter(x=>x.id!==id);if(cur===id)cur=p;save();rGrp()};
 A.delG=id=>{const g=grp(id);if(g)ask(`Delete the group "${g.name}"? Its sub-groups, items and expenses move up to the parent group.`,()=>_delG(id))};
 
@@ -215,7 +214,7 @@ A.delI=id=>{const i=itm(id);if(i)ask(`Delete the item "${i.name}"? Its past expe
 
 function rLog(){const t=today(),mo=S.exp.filter(e=>e.date.startsWith(t.slice(0,7))),mt=sum(mo),mc=cashSum(mo);
  $('#log').innerHTML=`<div class="lw"><div class="ph"><h2 class="pt">Log expense</h2></div>
- <div class="card sumc"><div class="r2"><div><span class="k">This month</span><b>${fm(mt)}</b></div><div><span class="k">Today</span><b>${fm(sum(S.exp.filter(e=>e.date===t)))}</b></div></div>${mt?`<div class="bar"><i style="flex:${mc};background:var(--cash)"></i><i style="flex:${mt-mc};background:var(--bank)"></i></div><div class="sl"><div class="c"><span class="l">${ic('cash')}Cash</span><b>${fm(mc)}</b></div><div class="b"><span class="l">${ic('bank')}Bank</span><b>${fm(mt-mc)}</b></div></div>`:''}</div>
+ ${availCard(`<div><span class="k">Spent today</span><b>${fm(sum(S.exp.filter(e=>e.date===t)))}</b></div>`)}
  <div class="card" id="lf"><div class="amtw"><span class="rs">₹</span><input id="la" class="amt" type="number" min="0" step="any" inputmode="decimal" placeholder="0" aria-label="Amount paid"></div><div class="fg">${S.items.length?'':'<p class="hint" style="margin:0">No items yet. Add your items first, then log what you spent on them.</p>'}
  <div><label>Item</label><select id="lI" data-c="lI"><option value="">— Choose an item —</option>${S.items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select></div>
  <div class="f2" id="lQ"><div><label>Quantity</label><input id="lq" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 2"></div><div><label>Unit</label><select id="lu"></select></div></div>
@@ -228,7 +227,7 @@ function lPrev(){const i=itm($('#lI').value),a=+$('#la').value,q=+$('#lq').value
  if(i&&q>0&&a>0){const[f,m]=U[$('#lu').value],b=q*m,p=f==='n'?a/b:a/b*1000;h+=`<br>${fq(b,f)} for ${fm(a)} → <b>${fm(p)}/${f==='w'?'kg':f==='v'?'L':'unit'}</b>`}$('#lp').innerHTML=h}
 A.lm=v=>{lm=v;$$('#lm button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))};
 A.addE=()=>{const i=itm($('#lI').value);if(!i)return toast('Choose an item first');const a=+$('#la').value;if(!(a>0))return toast('Enter the amount paid');
- const q=+$('#lq').value,e={id:uid(),amt:a,date:$('#ld').value||today(),mode:lm,note:$('#ln').value.trim(),item:i.id,nm:i.name,cat:i.g||null};
+ const q=+$('#lq').value,e={id:uid(),amt:a,date:$('#ld').value||today(),mode:lm,note:$('#ln').value.trim(),item:i.id,nm:i.name,cat:i.g||null,t:Date.now()};
  if(q>0){const[f,m]=U[$('#lu').value];e.f=f;e.q=q*m}
  ld=e.date;S.exp.push(e);save();rLog();toast('Expense saved')};
 const _del=id=>{S.exp=S.exp.filter(e=>e.id!==id);save();render()};
@@ -246,8 +245,7 @@ function rRec(){const ex=fl(),tot=sum(ex),cash=cashSum(ex),bank=tot-cash,nd=new 
   h+=`<div class="card hero"><span class="k">Total spent</span><b class="big2">${fm(tot)}</b><span class="sub">${ex.length} ${ex.length===1?'entry':'entries'} · ${nd} ${nd===1?'day':'days'}${nd>1?' · '+fm(tot/nd)+' a day':''}</span>
   <div class="bar"><i style="flex:${cash};background:var(--cash)"></i><i style="flex:${bank};background:var(--bank)"></i></div>
   <div class="sl"><div class="c"><span class="l">${ic('cash')}Cash</span><b>${fm(cash)}</b></div><div class="b"><span class="l">${ic('bank')}Bank</span><b>${fm(bank)}</b></div></div>
-  ${qtys(ex)?`<div class="qb"><span>Bought</span>${qtys(ex).split(' · ').map(x=>`<span class="chip2">${x}</span>`).join('')}</div>`:''}</div>
-  <div class="card"><div class="ch"><h2>Spend over time</h2><div class="lgd"><span><i class="dot" style="background:var(--cash)"></i>Cash</span><span><i class="dot" style="background:var(--bank)"></i>Bank</span></div></div>${chart(ex)}</div>`;
+  ${qtys(ex)?`<div class="qb"><span>Bought</span>${qtys(ex).split(' · ').map(x=>`<span class="chip2">${x}</span>`).join('')}</div>`:''}</div>`;
   const byL=l=>{const m={};l.forEach(e=>(m[elabel(e)]=m[elabel(e)]||[]).push(e));return m};
   const cell=(name,l,dot,pc)=>{const t=sum(l),c=cashSum(l);return`<div class="gr">${dot?`<span class="dot" style="background:${dot}"></span>`:''}<span class="n">${esc(name)}</span><span class="t">${fm(t)}</span><small>${[qtys(l),`<i class="cb c">${ic('cash')}${fm(c)}</i><i class="cb b">${ic('bank')}${fm(t-c)}</i>`,pc?Math.round(t/tot*100)+'%':''].filter(Boolean).join(' · ')}</small></div>`};
   const itemRows=l=>{const m=byL(l);return Object.keys(m).map(n=>({v:sum(m[n]),h:cell(n,m[n])}))};
@@ -264,6 +262,7 @@ function rRec(){const ex=fl(),tot=sum(ex),cash=cashSum(ex),bank=tot-cash,nd=new 
   const other=dot=>`<details class="gn"><summary>${cell('Other expenses',oth,dot,1)}</summary><div class="gi">${itemRows(oth).sort((a,b)=>b.v-a.v).map(x=>x.h).join('')}</div></details>`;
   h+=`<div class="card"><h2>Spend by group</h2><div class="pie">${sv}${lg}</div></div>
   <div class="card"><div class="ch"><h2>Groups &amp; items</h2><div class="row" style="gap:6px"><button class="btn sec sm" data-a="xAll" data-v="1">Expand all</button><button class="btn sec sm" data-a="xAll" data-v="0">Collapse all</button></div></div><div id="gt">${tops.map((x,i)=>x.g?node(x.g,col(i)).h:other(col(i))).join('')}</div><p class="hint" style="margin:10px 0 0">Open a group to see its sub-groups and items. Items without a group are under Other expenses.</p></div>`;
+  h+=adjCard();
   const m={};ex.forEach(e=>{const k=elabel(e)+'|'+(e.f||'');const o=m[k]=m[k]||{n:elabel(e),f:e.f,a:0,ca:0,q:0,c:0};o.a+=e.amt;if(e.mode==='cash')o.ca+=e.amt;if(e.q){o.q+=e.q;o.c+=e.amt}});
   h+=`<div class="card"><h2>Top items</h2><div class="scroll"><table><tr><th>Item</th><th>Quantity</th><th>Total</th><th>Avg price</th></tr>${Object.values(m).sort((a,b)=>b.a-a.a).slice(0,15).map(x=>`<tr><td><b>${esc(x.n)}</b><small><i class="cb c">${ic('cash')}${fm(x.ca)}</i><i class="cb b">${ic('bank')}${fm(x.a-x.ca)}</i></small></td><td>${x.q?fq(x.q,x.f):'—'}</td><td><b>${fm(x.a)}</b></td><td>${x.q?fm(x.f==='n'?x.c/x.q:x.c/x.q*1000)+'/'+(x.f==='w'?'kg':x.f==='v'?'L':'unit'):'—'}</td></tr>`).join('')}</table></div></div>`}
  h+=`<details class="card dl"${bkOpen?' open':''}><summary>${ic('down')}Backup and restore</summary><div class="row"><button class="btn sec sm" data-a="xJson">${ic('down')}Backup everything (JSON)</button><label class="btn sec sm">${ic('up')}Restore backup<input type="file" accept=".json,application/json" data-c="xImp" hidden></label></div><p class="hint" style="margin:10px 0 0">The backup file always contains all your data. Restoring replaces everything currently on this device.</p></details>`;
@@ -363,7 +362,38 @@ A.sGo=async()=>{const owner=$('#sOwner').value.trim(),repo=$('#sRepo').value.tri
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)trigger()});
 addEventListener('focus',()=>trigger());addEventListener('online',()=>trigger(true));
 renderBadge();setInterval(renderBadge,30000);
-const R={grp:rGrp,itm:rItm,log:rLog,rec:rRec,syn:rSyn};
+
+/* ---------- balance: expenses are deducted from the last logged balance ---------- */
+const BM=['cash','bank'],sx=m=>m==='cash'?'c':'b',REAS=['Unknown','Money added','Unlogged expenses','Moved between cash and bank','Other (describe)'];
+const after=(e,c)=>e.date>c.date||(e.date===c.date&&(e.t||0)>c.ts);
+function baseAt(mode,at){let b=null;S.bal.forEach(c=>{if(c.mode===mode&&c.ts<=at&&(!b||c.ts>b.ts||(c.ts===b.ts&&c.id>b.id)))b=c});return b}
+function balAt(mode,at){const b=baseAt(mode,at);if(!b)return null;const pt={date:ds(new Date(at)),ts:at},spent=S.exp.filter(e=>e.mode===mode&&after(e,b)&&!after(e,pt)).reduce((t,e)=>t+e.amt,0);return{base:b,spent,bal:b.amt-spent}}
+const nowLocal=()=>{const d=new Date();return ds(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmT=ts=>new Date(ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const sgn=n=>(n>0?'+':n<0?'−':'')+fm(Math.abs(n)),rnd=n=>Math.round(n*100)/100;
+let bNow='';
+const bTs=()=>{const v=$('#bT').value;return v===bNow?Date.now():(new Date(v).getTime()+59999)};
+function availCard(extra){const rs=BM.map(m=>({m,r:balAt(m,Date.now())})),set=rs.filter(x=>x.r),tot=set.reduce((t,x)=>t+x.r.bal,0);
+ const box=x=>`<div class="${sx(x.m)}"><span class="l">${ic(x.m)}${x.m==='cash'?'Cash':'Bank'}</span>${x.r?`<b class="${x.r.bal<0?'neg':''}">${fm(x.r.bal)}</b><small>${x.r.spent?fm(x.r.spent)+' spent since '+fmT(x.r.base.ts):'Checked '+fmT(x.r.base.ts)}</small>`:`<b class="mut">Not set</b><small><a class="lnk" data-a="tab" data-v="bal">Set balance</a></small>`}</div>`;
+ return`<div class="card sumc"><div class="r2"><div><span class="k">Available</span><b class="${tot<0?'neg':''}">${set.length?fm(tot):'—'}</b></div>${extra||''}</div><div class="sl">${rs.map(box).join('')}</div></div>`}
+const brow=c=>`<div class="er"><span class="mi ${c.mode}">${ic(c.mode)}</span><div class="m"><b>${fm(c.amt)}</b><span class="qty">${c.mode==='cash'?'Cash':'Bank'}</span><small>${fmT(c.ts)}${c.exp==null?' · Opening balance':' · expected '+fm(c.exp)}${c.note?' · '+esc(c.note):''}</small></div>${c.diff?`<div class="dfw"><b class="${c.diff<0?'neg':'pos'}">${sgn(c.diff)}</b><small>${esc(c.why||'Unknown')}</small></div>`:''}<button class="iconbtn sm2 dgc" data-a="delB" data-v="${c.id}" aria-label="Delete balance entry" title="Delete">${ic('trash')}</button></div>`;
+function rBal(){bNow=nowLocal();const list=S.bal.slice().sort((a,b)=>b.ts-a.ts);
+ const fld=m=>`<div><label class="cb ${sx(m)}" style="margin:0 0 5px">${ic(m)}${m==='cash'?'Cash':'Bank'} balance</label><input id="b${sx(m)}" type="number" step="any" inputmode="decimal" placeholder="Leave empty to skip"></div><div class="bp" id="bp${sx(m)}"><div class="pv" id="bv${sx(m)}"></div><div class="rs2" id="br${sx(m)}"><select id="bw${sx(m)}">${REAS.map(r=>`<option>${r}</option>`).join('')}</select><input id="bo${sx(m)}" placeholder="Describe the reason" style="display:none"></div></div>`;
+ $('#bal').innerHTML=`<div class="ph"><h2 class="pt">Balance</h2><p class="ps">Expenses are deducted from your balance automatically. Log what you really have now and then, and the app keeps the difference as an adjustment.</p></div>${availCard()}
+ <div class="cols2"><div class="card" id="bf"><h2>Log balance</h2><div class="fg"><div><label>Date and time</label><input id="bT" type="datetime-local" value="${bNow}"></div>${fld('cash')}${fld('bank')}<div><label>Note</label><input id="bN" placeholder="Optional"></div><button class="btn lg" data-a="saveB">Save balance</button></div></div>
+ <div class="card"><h2>History</h2>${list.length?list.map(brow).join(''):'<div class="empty">No balances logged yet</div>'}</div></div>`;bPrev()}
+function bPrev(){const ts=bTs();BM.forEach(m=>{const x=sx(m),v=$('#b'+x).value,box=$('#bp'+x),nm=m==='cash'?'Cash':'Bank';if(v===''||!Number.isFinite(+v)){box.style.display='none';return}box.style.display='block';const r=balAt(m,ts),a=+v;
+  if(!r){$('#bv'+x).innerHTML=`${nm}: no earlier balance, so this is saved as your <b>opening balance</b>.`;$('#br'+x).style.display='none'}
+  else{const d=rnd(a-r.bal);$('#bv'+x).innerHTML=`${nm}: expected <b>${fm(r.bal)}</b> · you have <b>${fm(a)}</b> · difference <b class="${d<0?'neg':d>0?'pos':''}">${d===0?'none':sgn(d)}</b>`;$('#br'+x).style.display=d!==0?'grid':'none';$('#bo'+x).style.display=$('#bw'+x).value.startsWith('Other')?'':'none'}})}
+A.saveB=()=>{const dv=$('#bT').value;if(!dv)return toast('Pick a date and time');const ts=bTs();let n=0;
+ BM.forEach(m=>{const x=sx(m),v=$('#b'+x).value;if(v===''||!Number.isFinite(+v))return;const a=rnd(+v),r=balAt(m,ts);let exp=null,diff=null,why='Opening balance';
+  if(r){exp=rnd(r.bal);diff=rnd(a-exp);why='';if(diff!==0){why=$('#bw'+x).value;if(why.startsWith('Other'))why=$('#bo'+x).value.trim()||'Other'}}
+  S.bal.push({id:uid(),ts,date:dv.slice(0,10),mode:m,amt:a,exp,diff,why,note:$('#bN').value.trim()});n++});
+ if(!n)return toast('Enter at least one balance');save();rBal();toast('Balance saved')};
+A.delB=id=>{const c=S.bal.find(x=>x.id===id);if(c)ask(`Delete this ${c.mode} balance entry (${fm(c.amt)}, ${fmT(c.ts)})? Balances are recalculated from the entry before it.`,()=>{S.bal=S.bal.filter(x=>x.id!==id);save();rBal()})};
+function adjCard(){const r=range(),l=S.bal.filter(c=>c.diff&&(!r||(c.date>=r[0]&&c.date<=r[1]))&&(mf==='all'||c.mode===mf));if(!l.length)return'';const m={};l.forEach(c=>{const k=c.why||'Unknown';(m[k]=m[k]||{n:0,t:0}).n++;m[k].t+=c.diff});
+ return`<div class="card"><h2>Balance adjustments</h2>${Object.keys(m).map(k=>`<div class="lr"><div class="m"><b>${esc(k)}</b><small>${m[k].n} time${m[k].n>1?'s':''}</small></div><b class="${m[k].t<0?'neg':'pos'}">${sgn(m[k].t)}</b></div>`).join('')}<p class="hint" style="margin:10px 0 0">Differences between the balance the app expected and the balance you logged.</p></div>`}
+const R={grp:rGrp,itm:rItm,log:rLog,bal:rBal,rec:rRec,syn:rSyn};
 function render(){$$('[data-a=tab]').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));$$('section').forEach(s=>s.classList.toggle('on',s.id===tab));R[tab]()}
 A.tab=v=>{tab=v;render();scrollTo(0,0)};
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
@@ -374,7 +404,7 @@ try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyThe
 applyTheme();
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.v,t)});
 document.addEventListener('change',e=>{const t=e.target.closest('[data-c]');if(t&&C[t.dataset.c])C[t.dataset.c](t.value,t)});
-document.addEventListener('input',e=>{if(e.target.closest('#lf'))lPrev();if(e.target.id==='iS')$('#iT').innerHTML=iRows()});
+document.addEventListener('input',e=>{if(e.target.closest('#lf'))lPrev();if(e.target.closest('#bf'))bPrev();if(e.target.id==='iS')$('#iT').innerHTML=iRows()});
 render();
 if(cfg.token)schedule();
 
