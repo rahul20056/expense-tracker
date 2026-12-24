@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8+/cwfH7LfFQGHyvyLPDuVgLCQ6JKKTexIuv0cxK2YA='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DGw0ot4MHkCqI0KS9h5nebxwUzYsHJbz4Pcu9x38b8I='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Expenses"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Expense Tracker</title>
@@ -124,6 +124,10 @@ svg text{fill:var(--ink);font-weight:700}
 .dset{margin-top:12px}.dset summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--mut)}.chkgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .chkgrid label{display:flex;align-items:center;gap:8px;margin:0;color:var(--ink);font-weight:400;font-size:14px}.chkgrid input{width:18px;height:18px;min-height:18px;padding:0;accent-color:var(--ink)}
 #mMsg{white-space:pre-line}
+.notice{border:1px solid var(--cash);background:color-mix(in srgb,var(--cash) 9%,var(--sf));border-radius:12px;padding:14px 16px;margin-bottom:16px}.notice p{margin:0;font-size:14px}.notice .nh{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:6px}
+.notice.slim{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;font-size:14px}.notice .rs2{margin-top:10px}
+.er .m,.lr .m{overflow-wrap:anywhere}.er .m .l1{flex-wrap:wrap}.dline{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;margin-top:6px;font-size:14px}.dline b{font:600 16px var(--s);flex:none}.dline span{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+.er.ed{background:var(--soft);border-radius:8px;padding-left:8px;padding-right:4px}
 .ctag{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:11.5px;font-weight:600}
 button.lr{width:100%;background:none;border:0;border-bottom:1px solid var(--ln);text-align:left;font:inherit;color:inherit;cursor:pointer}button.lr:hover{background:var(--sf2)}button.lr .am{margin-right:4px}
 #sheet{position:fixed;inset:0;background:rgba(10,12,18,.6);display:none;align-items:center;justify-content:center;z-index:55;padding:16px}#sheet.on{display:flex}
@@ -177,16 +181,17 @@ const fm=n=>'₹'+(+n).toLocaleString('en-IN',{maximumFractionDigits:2}),sum=a=>
 const fq=(q,f)=>{const r=x=>+x.toFixed(2);return f==='w'?(q>=1000?r(q/1000)+' kg':r(q)+' g'):f==='v'?(q>=1000?r(q/1000)+' L':r(q)+' ml'):r(q)+(q===1?' unit':' units')};
 const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 const st=(v,l,c,k)=>`<div class="st${k?' '+k:''}"><b${c?` class="${c}"`:''}>${v}</b><span>${l}</span></div>`;
-const SID=/^[A-Za-z0-9_-]{1,64}$/,UNS=['g','kg','ml','l','unit'],COLS=['groups','items','exp','bal','col'];
+const SID=/^[A-Za-z0-9_-]{1,64}$/,UNS=['g','kg','ml','l','unit'],COLS=['groups','items','exp','bal','col','pref'];
 const cs2=v=>{v=+v;return Number.isFinite(v)?Math.max(-1e12,Math.min(1e12,v)):0},cs=(v,n=120)=>String(v==null?'':v).slice(0,n),cn=(v,m=1e12)=>{v=+v;return Number.isFinite(v)?Math.min(Math.max(v,0),m):0},sid=v=>v!=null&&v!=='null'&&SID.test(String(v))?String(v):null;
 function cleanRec(c,r){if(!r||typeof r!=='object'||!sid(r.id))return null;const o={id:String(r.id)};
  if(c==='groups'){o.name=cs(r.name);o.p=sid(r.p)}
  else if(c==='items'){o.name=cs(r.name);o.g=sid(r.g);o.un=UNS.includes(r.un)?r.un:'kg'}
+ else if(c==='pref'){o.hide=cs(r.hide,200).split(',').filter(k=>/^[nc]\d{1,4}$/.test(k)).join(',')}
  else if(c==='col'){o.name=cs(r.name)}
- else if(c==='bal'){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))||!(+r.ts>0))return null;Object.assign(o,{ts:cn(r.ts,4e12),date:String(r.date),mode:r.mode==='bank'?'bank':'cash',amt:cs2(r.amt),why:cs(r.why,80),note:cs(r.note,200)});if(r.cnt)o.cnt=cs(r.cnt,200).replace(/[^nc0-9:,]/g,'');o.exp=r.exp==null?null:cs2(r.exp);o.diff=r.diff==null?null:cs2(r.diff)}
+ else if(c==='bal'){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))||!(+r.ts>0))return null;Object.assign(o,{ts:cn(r.ts,4e12),date:String(r.date),mode:r.mode==='bank'?'bank':'cash',amt:cs2(r.amt),why:cs(r.why,120),note:cs(r.note,200)});if(r.cnt)o.cnt=cs(r.cnt,200).replace(/[^nc0-9:,]/g,'');o.exp=r.exp==null?null:cs2(r.exp);o.diff=r.diff==null?null:cs2(r.diff);if(r.chk)o.chk=1;if(r.was==='open')o.was='open';else if(r.was!=null&&r.was!=='')o.was=cs2(r.was)}
  else{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date)))return null;Object.assign(o,{amt:cn(r.amt,1e9),date:String(r.date),mode:r.mode==='bank'?'bank':'cash',note:cs(r.note,200),cat:sid(r.cat)});if(sid(r.item))o.item=String(r.item);if(r.nm)o.nm=cs(r.nm);if(+r.t>0)o.t=cn(r.t,4e12);if(sid(r.col))o.col=String(r.col);if(+r.q>0&&['w','v','n'].includes(r.f)){o.f=r.f;o.q=cn(r.q,1e9)}}
  if(r.u!==undefined)o.u=cn(r.u,4e12);return o}
-function cleanDel(d){const o={};if(d&&typeof d==='object')Object.keys(d).forEach(k=>{const v=d[k];if(/^(groups|items|exp|bal|col):[A-Za-z0-9_.:-]{1,64}$/.test(k)&&v&&typeof v==='object'&&/^(core|\d{4}-\d{2})$/.test(String(v.f))&&Number.isFinite(+v.t))o[k]={t:+v.t,f:String(v.f)}});return o}
+function cleanDel(d){const o={};if(d&&typeof d==='object')Object.keys(d).forEach(k=>{const v=d[k];if(/^(groups|items|exp|bal|col|pref):[A-Za-z0-9_.:-]{1,64}$/.test(k)&&v&&typeof v==='object'&&/^(core|\d{4}-\d{2})$/.test(String(v.f))&&Number.isFinite(+v.t))o[k]={t:+v.t,f:String(v.f)}});return o}
 const cleanState=o=>{o=o||{};const r={del:cleanDel(o.del)};COLS.forEach(c=>{r[c]=(Array.isArray(o[c])?o[c]:[]).map(x=>cleanRec(c,x)).filter(Boolean)});return r};
 const cleanFile=o=>{const rec={};COLS.forEach(c=>{rec[c]=(o&&o.rec&&Array.isArray(o.rec[c])?o.rec[c]:[]).map(x=>cleanRec(c,x)).filter(Boolean)});return{v:1,rec,del:cleanDel(o&&o.del)}};
 const fixU=j=>(j.items||[]).forEach(i=>{if(i&&typeof i.u==='string'){i.un=i.u;delete i.u}});
@@ -210,7 +215,7 @@ function detect(){const now=Date.now();let n=0;const seen={};
  COLS.forEach(c=>S[c].forEach(r=>{const k=keyOf(c,r),sg=sigOf(c,r),sh=shadow[k],f=fileOf(c,r);seen[k]=1;if(!sh||sh.sig!==sg){r.u=Math.max(now,(r.u||0)+1);shadow[k]={sig:sg,file:f};markDirty(f);n++}}));
  Object.keys(shadow).forEach(k=>{if(!seen[k]){const f=shadow[k].file;S.del[k]={t:now,f};markDirty(f);delete shadow[k];n++}});return n}
 const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Could not save in this browser')}};
-const save=()=>{const n=detect();persist();if(n){cfg.pend=(cfg.pend||0)+n;saveCfg();if(cfg.token)schedule()}};
+const save=()=>{recalcBal();const n=detect();persist();if(n){cfg.pend=(cfg.pend||0)+n;saveCfg();if(cfg.token)schedule()}};
 rebuildShadow();
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)};
 const grp=id=>S.groups.find(g=>g.id===id),itm=id=>S.items.find(i=>i.id===id),kids=p=>S.groups.filter(g=>(g.p||null)===p);
@@ -252,15 +257,15 @@ function rColMgr(){const c0=S.col.find(c=>c.id===ecol)||{};if(ecol&&!c0.id)ecol=
  <div class="card"><h2>Your collections</h2>${S.col.slice().sort(byName).map(c=>`<div class="lr${ecol===c.id?' ed':''}"><div class="m"><b>${esc(c.name)}</b><small>${colInfo(c)}</small></div><button class="iconbtn sm2" data-a="openC" data-v="${c.id}" aria-label="Open report" title="Open report">${ic('chart')}</button><button class="iconbtn sm2" data-a="edC" data-v="${c.id}" aria-label="Edit collection" title="Edit">${ic('edit')}</button><button class="iconbtn sm2 dgc" data-a="delC" data-v="${c.id}" aria-label="Delete collection" title="Delete">${ic('trash')}</button></div>`).join('')||'<div class="empty">No collections yet</div>'}<p class="hint" style="margin:10px 0 0">Deleting a collection only removes the label. Its entries stay in your records.</p></div></div>`}
 A.gt=v=>{gtab=v;rGrp()};
 A.saveC=()=>{const n=$('#cn').value.trim();if(!n)return toast('Enter a name');if(S.col.some(c=>c.id!==ecol&&c.name.toLowerCase()===n.toLowerCase()))return toast('A collection with this name already exists');
- if(ecol){S.col.find(c=>c.id===ecol).name=n;ecol=null;toast('Collection updated')}else{S.col.push({id:uid(),name:n});toast('Collection added')}save();rGrp()};
-A.edC=v=>{ecol=v;rGrp();scrollTo(0,0);$('#cn').focus()};A.cnC=()=>{ecol=null;rGrp()};
+ if(ecol){S.col.find(c=>c.id===ecol).name=n;ecol=null;toast('Collection updated')}else{S.col.push({id:uid(),name:n});toast('Collection added')}delete draft.grp;save();rGrp()};
+A.edC=v=>{ecol=v;delete draft.grp;rGrp();scrollTo(0,0);$('#cn').focus()};A.cnC=()=>{ecol=null;delete draft.grp;rGrp()};
 A.delC=id=>{const c=S.col.find(x=>x.id===id);if(c)ask(`Delete the collection "${c.name}"? Its entries stay in your records, they are just no longer grouped.`,()=>{S.exp.forEach(e=>{if(e.col===id)delete e.col});S.col=S.col.filter(x=>x.id!==id);if(colSel===id)colSel=null;if(ecol===id)ecol=null;save();rGrp()})};
 A.openC=id=>{colSel=id;rv='col';A.tab('rec')};
 A.mkC=()=>{gtab='c';ecol=null;A.tab('grp')};
-A.cnG=()=>{eg=null;rGrp()};
+A.cnG=()=>{eg=null;delete draft.grp;rGrp()};
 A.saveG=()=>{const n=$('#gn').value.trim();if(!n)return toast('Enter a group name');const p=$('#gp').value||null;
- if(eg){if(p&&desc(eg).includes(p))return toast('A group cannot be placed inside itself');const g=grp(eg);g.name=n;g.p=p;eg=null;toast('Group updated')}else{gpl=p||'';S.groups.push({id:uid(),name:n,p});toast('Group added')}save();rGrp()};
-A.edG=v=>{eg=v;rGrp();scrollTo(0,0);$('#gn').focus()};
+ if(eg){if(p&&desc(eg).includes(p))return toast('A group cannot be placed inside itself');const g=grp(eg);g.name=n;g.p=p;eg=null;toast('Group updated')}else{gpl=p||'';S.groups.push({id:uid(),name:n,p});toast('Group added')}delete draft.grp;save();rGrp()};
+A.edG=v=>{eg=v;delete draft.grp;rGrp();scrollTo(0,0);$('#gn').focus()};
 const _delG=id=>{const g=grp(id),p=g.p||null;S.groups.forEach(x=>{if(x.p===id)x.p=p});S.items.forEach(i=>{if(i.g===id)i.g=p});S.exp.forEach(e=>{if(e.cat===id)e.cat=p});S.groups=S.groups.filter(x=>x.id!==id);if(cur===id)cur=p;save();rGrp()};
 A.delG=id=>{const g=grp(id);if(g)ask(`Delete the group "${g.name}"? Its sub-groups, items and expenses move up to the parent group.`,()=>_delG(id))};
 
@@ -269,13 +274,13 @@ const iRows=()=>{const q=($('#iS')?.value||'').toLowerCase(),l=S.items.filter(i=
 function rItm(){const i=itm(ei)||{};$('#itm').innerHTML=`<div class="ph"><h2 class="pt">Items</h2><p class="ps">Things you buy. Each item belongs to a group and is counted in kg, litres or units.</p></div>
  <div class="cols2"><div class="card"><h2>${ei?'Edit item':'New item'}</h2><div class="fg"><div><label>Item name</label><input id="iN" value="${esc(i.name||'')}" placeholder="Banana, Milk, Eggs…"></div><div><label>Group</label><select id="iG" hidden>${opts(i.g||igl,null,'— Other expenses (no group) —')}</select><input id="iGQ" type="search" placeholder="Search groups…" autocomplete="off" aria-label="Search groups"><div class="pickwrap" id="iGPick"></div></div><div><label>Counted in</label><select id="iU">${Object.keys(UO).filter(u=>!['g','ml'].includes(u)||u===i.un).map(u=>`<option value="${u}"${(i.un||'kg')===u?' selected':''}>${UO[u]}</option>`).join('')}</select></div><p class="hint" style="margin:0">Pick kg, litres or plain units. When you log a purchase you can still enter smaller amounts (e.g. 500 g for a kg item).</p><div class="row"><button class="btn sp" data-a="saveI">${ei?'Save changes':'Save item'}</button>${ei?'<button class="btn sec" data-a="cnI">Cancel</button>':''}</div></div></div>
  <div class="card"><div class="row" style="margin-bottom:6px"><h2 class="sp" style="margin:0">Saved items (${S.items.length})</h2><input id="iS" placeholder="Search…" style="width:150px"></div><div id="iT">${iRows()}</div></div></div>`;pickInit('iG')}
-A.saveI=()=>{const n=$('#iN').value.trim();if(!n)return toast('Enter an item name');igl=$('#iG').value;const o={name:n,g:igl||null,un:$('#iU').value};if(ei)Object.assign(itm(ei),o);else S.items.push({id:uid(),...o});ei=null;save();rItm();toast('Item saved')};
-A.edI=v=>{ei=v;rItm();scrollTo(0,0)};A.cnI=()=>{ei=null;rItm()};
+A.saveI=()=>{const n=$('#iN').value.trim();if(!n)return toast('Enter an item name');igl=$('#iG').value;const o={name:n,g:igl||null,un:$('#iU').value};if(ei)Object.assign(itm(ei),o);else S.items.push({id:uid(),...o});ei=null;delete draft.itm;save();rItm();toast('Item saved')};
+A.edI=v=>{ei=v;delete draft.itm;rItm();scrollTo(0,0)};A.cnI=()=>{ei=null;delete draft.itm;rItm()};
 const _delI=id=>{const i=itm(id);S.exp.forEach(e=>{if(e.item===id){e.cat=i.g||null;e.nm=i.name;delete e.item}});S.items=S.items.filter(x=>x.id!==id);save();rItm()};
 A.delI=id=>{const i=itm(id);if(i)ask(`Delete the item "${i.name}"? Its past expenses stay in your records.`,()=>_delI(id))};
 
 function rLog(){const t=today(),mo=S.exp.filter(e=>e.date.startsWith(t.slice(0,7))),mt=sum(mo),mc=cashSum(mo);
- $('#log').innerHTML=`<div class="lw"><div class="ph"><h2 class="pt">Log expense</h2></div>
+ $('#log').innerHTML=`<div class="lw"><div class="ph"><h2 class="pt">Log expense</h2></div>${reviewBanner()}
  ${availCard(`<div><span class="k">Spent today</span><b class="num">${fm(sum(S.exp.filter(e=>e.date===t)))}</b></div>`)}
  <div class="card" id="lf"><div class="amtw"><span class="rs">₹</span><input id="la" class="amt" type="number" min="0" step="any" inputmode="decimal" placeholder="0" aria-label="Amount paid"></div><div class="fg">${S.items.length?'':'<p class="hint" style="margin:0">No items yet. Add your items first, then log what you spent on them.</p>'}
  <div><label>Item</label><select id="lI" data-c="lI" hidden><option value="">— Choose an item —</option>${S.items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select><input id="lIQ" type="search" placeholder="Search saved items…" autocomplete="off" aria-label="Search saved items"><div class="pickwrap" id="lIPick"></div></div>
@@ -292,7 +297,7 @@ A.addE=()=>{const i=itm($('#lI').value);if(!i)return toast('Choose an item first
  const q=+$('#lq').value,e={id:uid(),amt:a,date:$('#ld').value||today(),mode:lm,note:$('#ln').value.trim(),item:i.id,nm:i.name,cat:i.g||null,t:Date.now()};
  if(q>0){const[f,m]=U[$('#lu').value];e.f=f;e.q=q*m}
  if(byId('lC')&&byId('lC').value)e.col=byId('lC').value;
- ld=e.date;S.exp.push(e);save();rLog();toast('Expense saved')};
+ ld=e.date;S.exp.push(e);delete draft.log;save();rLog();toast('Expense saved')};
 const _del=id=>{S.exp=S.exp.filter(e=>e.id!==id);save();render()};
 A.del=id=>{const e=S.exp.find(x=>x.id===id);if(e)ask(`Delete this expense (${elabel(e)}, ${fm(e.amt)} on ${e.date})?`,()=>_del(id))};C.lI=lSync;
 
@@ -450,7 +455,7 @@ A.sGo=async()=>{const owner=$('#sOwner').value.trim(),repo=$('#sRepo').value.tri
    if(!pu.ok)throw await apiErr(pu)}
   else throw await apiErr(mr);
   Object.assign(cfg,{pass,salt,it,dirty:allFiles(),pend:0,last:0});saveCfg();
-  ['#sPass','#sPass2','#sTok'].forEach(i=>$(i).value='');toast('Connected');updSyn();sync()
+  ['#sPass','#sPass2','#sTok'].forEach(i=>$(i).value='');toast('Connected');delete draft.syn;updSyn();sync()
  }catch(e){cfg=old;KEY=null;const msg=e instanceof TypeError?netMsg():e.message;$('#sErr').textContent=msg;setSt(cfg.token?'err':'off',msg)}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)trigger()});
 addEventListener('focus',()=>trigger());addEventListener('online',()=>trigger(true));
@@ -459,13 +464,15 @@ renderBadge();setInterval(renderBadge,30000);
 /* ---------- balance: expenses are deducted from the last logged balance ---------- */
 const BM=['cash','bank'],sx=m=>m==='cash'?'c':'b',REAS=['Unknown','Money added','Unlogged expenses','Moved between cash and bank','Other (describe)'];
 const after=(e,c)=>e.date>c.date||(e.date===c.date&&(e.t||0)>c.ts);
-function baseAt(mode,at){let b=null;S.bal.forEach(c=>{if(c.mode===mode&&c.ts<=at&&(!b||c.ts>b.ts||(c.ts===b.ts&&c.id>b.id)))b=c});return b}
-function balAt(mode,at){const b=baseAt(mode,at);if(!b)return null;const pt={date:ds(new Date(at)),ts:at},spent=S.exp.filter(e=>e.mode===mode&&after(e,b)&&!after(e,pt)).reduce((t,e)=>t+e.amt,0);return{base:b,spent,bal:b.amt-spent}}
+function baseAt(mode,at,skip){let b=null;S.bal.forEach(c=>{if(c.id!==skip&&c.mode===mode&&c.ts<=at&&(!b||c.ts>b.ts||(c.ts===b.ts&&c.id>b.id)))b=c});return b}
+function balAt(mode,at,skip){const b=baseAt(mode,at,skip);if(!b)return null;const pt={date:ds(new Date(at)),ts:at},spent=S.exp.filter(e=>e.mode===mode&&after(e,b)&&!after(e,pt)).reduce((t,e)=>t+e.amt,0);return{base:b,spent,bal:b.amt-spent}}
 const nowLocal=()=>{const d=new Date();return ds(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
 const fmT=ts=>new Date(ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 const sgn=n=>(n>0?'+':n<0?'−':'')+fm(Math.abs(n)),rnd=n=>Math.round(n*100)/100;
 let bNow='';
-const bTs=()=>{const v=$('#bT').value;return v===bNow?Date.now():(new Date(v).getTime()+59999)};
+const localDT=ts=>{const d=new Date(ts);return ds(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+let ebal=null;
+const bTs=()=>{const v=$('#bT').value,ed=ebal&&S.bal.find(c=>c.id===ebal);if(ed&&v===localDT(ed.ts))return ed.ts;return v===bNow?Date.now():(new Date(v).getTime()+59999)};
 function availCard(extra){const rs=BM.map(m=>({m,r:balAt(m,Date.now())})),set=rs.filter(x=>x.r),tot=set.reduce((t,x)=>t+x.r.bal,0);
  const pan=x=>{const cls=x.m==='cash'?'note':'bcard',nm=x.m==='cash'?'Cash':'Bank';
   if(!x.r)return`<div class="${cls} off"><span class="pl2">${ic(x.m)}${nm}</span><div><b class="num">Not set</b><small><a class="lnk" data-a="tab" data-v="bal">Set balance</a></small></div></div>`;
@@ -475,41 +482,72 @@ function availCard(extra){const rs=BM.map(m=>({m,r:balAt(m,Date.now())})),set=rs
 const shown={};
 function tick(){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;document.querySelectorAll('.num[data-k]').forEach(el=>{const k=el.dataset.k,to=+el.dataset.v,from=shown[k];shown[k]=to;if(calm||from===undefined||from===to)return;const t0=performance.now();
   const run=t=>{const p=Math.min(1,(t-t0)/650),e=1-Math.pow(1-p,3);el.textContent=fm(p<1?from+(to-from)*e:to);if(p<1)requestAnimationFrame(run)};requestAnimationFrame(run)})}
-const brow=c=>`<div class="er"><span class="mi ${c.mode}">${ic(c.mode)}</span><div class="m"><b>${fm(c.amt)}</b><span class="qty">${c.mode==='cash'?'Cash':'Bank'}</span><small>${fmT(c.ts)}, ${c.exp==null?'opening balance':'expected '+fm(c.exp)}${c.note?', '+esc(c.note):''}</small>${c.cnt?`<small>${esc(fmtCnt(c.cnt))}</small>`:''}</div>${c.diff?`<div class="dfw"><b class="${c.diff<0?'neg':'pos'}">${sgn(c.diff)}</b><small>${esc(c.why||'Unknown')}</small></div>`:''}<button class="iconbtn sm2 dgc" data-a="delB" data-v="${c.id}" aria-label="Delete balance entry" title="Delete">${ic('trash')}</button></div>`;
+const brow=c=>`<div class="er${ebal===c.id?' ed':''}"><span class="mi ${c.mode}">${ic(c.mode)}</span><div class="m"><div class="l1"><b class="am">${fm(c.amt)}</b><span class="qty">${c.mode==='cash'?'Cash':'Bank'}</span></div><small>${fmT(c.ts)}, ${c.exp==null?'opening balance':'expected '+fm(c.exp)}${c.note?', '+esc(c.note):''}</small>${c.cnt?`<small>${esc(fmtCnt(c.cnt))}</small>`:''}${c.diff?`<div class="dline"><b class="${c.diff<0?'neg':'pos'}">${sgn(c.diff)}</b><span>${esc(c.why||'Unknown')}</span></div>`:''}</div><button class="iconbtn sm2" data-a="edB" data-v="${c.id}" aria-label="Edit balance entry" title="Edit">${ic('edit')}</button><button class="iconbtn sm2 dgc" data-a="delB" data-v="${c.id}" aria-label="Delete balance entry" title="Delete">${ic('trash')}</button></div>`;
 /* ---------- count notes and coins (Indian denominations); only fills the cash box, nothing is saved until you confirm ---------- */
 const DEN=[['n2000','₹2,000 note',2000],['n500','₹500 note',500],['n200','₹200 note',200],['n100','₹100 note',100],['n50','₹50 note',50],['n20','₹20 note',20],['n10','₹10 note',10],['c20','₹20 coin',20],['c10','₹10 coin',10],['c5','₹5 coin',5],['c2','₹2 coin',2],['c1','₹1 coin',1]];
-let denHide=new Set(['n2000','c20']);try{const v=JSON.parse(localStorage.getItem('xt-den')||'null');if(Array.isArray(v))denHide=new Set(v.filter(k=>DEN.some(d=>d[0]===k)))}catch(e){}
+const DEN_DEFAULT=['n2000','c20'];
+/* which notes and coins are hidden: stored in the synced data (record "pref:den"), so it is remembered and shared between devices */
+function denHid(){const r=S.pref.find(p=>p.id==='den');if(r)return new Set(r.hide.split(',').filter(Boolean));try{const v=JSON.parse(localStorage.getItem('xt-den')||'null');if(Array.isArray(v))return new Set(v.filter(k=>DEN.some(d=>d[0]===k)))}catch(e){}return new Set(DEN_DEFAULT)}
+function setDenHid(h){let r=S.pref.find(p=>p.id==='den');if(!r){r={id:'den',hide:''};S.pref.push(r)}r.hide=[...h].join(',');save()}
 let den={},denOpen=false,cashFromCount=false;
-const denVis=()=>DEN.filter(d=>!denHide.has(d[0])),denTotal=()=>denVis().reduce((t,d)=>t+(den[d[0]]||0)*d[2],0);
+const denVis=()=>{const h=denHid();return DEN.filter(d=>!h.has(d[0]))},denTotal=()=>denVis().reduce((t,d)=>t+(den[d[0]]||0)*d[2],0);
 const fmtCnt=c=>String(c).split(',').map(p=>{const[k,n]=p.split(':'),d=DEN.find(x=>x[0]===k);return d&&n?`${n} × ${d[1]}`:''}).filter(Boolean).join(', ');
 function denHtml(){const row=d=>`<div class="dr"><span class="dl">${d[1]}</span><div class="stp"><button type="button" class="iconbtn" data-a="denM" data-v="${d[0]}" aria-label="One less ${d[1]}">−</button><input data-den="${d[0]}" type="number" min="0" step="1" inputmode="numeric" value="${den[d[0]]||0}" aria-label="Number of ${d[1]}s"><button type="button" class="iconbtn" data-a="denP" data-v="${d[0]}" aria-label="One more ${d[1]}">+</button></div><b class="dsub" id="ds-${d[0]}">${fm((den[d[0]]||0)*d[2])}</b></div>`;
  const grp=(t,k)=>{const l=denVis().filter(d=>d[0][0]===k);return l.length?`<div class="dgrp">${t}</div>${l.map(row).join('')}`:''};
- return`<div class="dcp"><div class="row"><b>Count notes and coins</b><span class="sp"></span><button type="button" class="btn sec sm" data-a="denC">Clear</button></div>${grp('Notes','n')}${grp('Coins','c')}<div class="dtot"><span>Counted total</span><b class="num" id="dtv">${fm(denTotal())}</b></div><p class="hint" style="margin:6px 0 0">The total fills the cash balance above. Nothing is saved until you press Save balance and confirm.</p><details class="dset"><summary>Show or hide notes and coins</summary><div class="chkgrid">${DEN.map(d=>`<label><input type="checkbox" data-dv="${d[0]}"${denHide.has(d[0])?'':' checked'}>${d[1]}</label>`).join('')}</div></details></div>`}
-function denSync(){const t=denTotal(),bc=byId('bc');byId('dtv').textContent=fm(t);if(t>0)bc.value=String(t);else if(cashFromCount)bc.value='';cashFromCount=t>0;bPrev()}
+ return`<div class="dcp"><div class="row"><b>Count notes and coins</b><span class="sp"></span><button type="button" class="btn sec sm" data-a="denC">Clear</button></div>${grp('Notes','n')}${grp('Coins','c')}<div class="dtot"><span>Counted total</span><b class="num" id="dtv">${fm(denTotal())}</b></div><p class="hint" style="margin:6px 0 0">The total fills the cash balance above. Nothing is saved until you press Save balance and confirm.</p><details class="dset"><summary>Show or hide notes and coins</summary><div class="chkgrid">${(h=>DEN.map(d=>`<label><input type="checkbox" data-dv="${d[0]}"${h.has(d[0])?'':' checked'}>${d[1]}</label>`).join(''))(denHid())}</div></details></div>`}
+function denSync(){const t=denTotal(),bc=byId('bc');(draft.bal=draft.bal||{}).bc=t>0?String(t):(cashFromCount?'':bc.value);byId('dtv').textContent=fm(t);if(t>0)bc.value=String(t);else if(cashFromCount)bc.value='';cashFromCount=t>0;bPrev()}
 function denUpdate(k){const d=DEN.find(x=>x[0]===k);byId('ds-'+k).textContent=fm((den[k]||0)*d[2]);denSync()}
-function denPanel(){const el=byId('dc');if(!el)return;el.innerHTML=denHtml();el.hidden=!denOpen;
+function denPanel(){const el=byId('dc');if(!el)return;el.innerHTML=denHtml();el.hidden=!denOpen;const bt=document.querySelector('[data-a=denT]');if(bt)bt.innerHTML=ic('cash')+(denOpen?'Hide the counter':'Count notes and coins');
  el.oninput=e=>{const k=e.target.dataset&&e.target.dataset.den;if(!k)return;den[k]=Math.max(0,Math.floor(+e.target.value||0));denUpdate(k)};
- el.onchange=e=>{const k=e.target.dataset&&e.target.dataset.dv;if(!k)return;if(e.target.checked)denHide.delete(k);else{denHide.add(k);den[k]=0}try{localStorage.setItem('xt-den',JSON.stringify([...denHide]))}catch(x){}denPanel();el.querySelector('details').open=true;denSync()}}
+ el.onchange=e=>{const k=e.target.dataset&&e.target.dataset.dv;if(!k)return;const h=denHid();if(e.target.checked)h.delete(k);else{h.add(k);den[k]=0}setDenHid(h);denPanel();el.querySelector('details').open=true;denSync()}}
 A.denT=(v,b)=>{denOpen=!denOpen;denPanel();b.innerHTML=ic('cash')+(denOpen?'Hide the counter':'Count notes and coins')};
 A.denM=k=>{den[k]=Math.max(0,(den[k]||0)-1);document.querySelector(`[data-den="${k}"]`).value=den[k];denUpdate(k)};
 A.denP=k=>{den[k]=(den[k]||0)+1;document.querySelector(`[data-den="${k}"]`).value=den[k];denUpdate(k)};
 A.denC=()=>{den={};denPanel();denSync()};
-function rBal(){bNow=nowLocal();den={};denOpen=false;cashFromCount=false;const list=S.bal.slice().sort((a,b)=>b.ts-a.ts);
- const fld=m=>`<div><label class="cb ${sx(m)}" style="margin:0 0 5px">${ic(m)}${m==='cash'?'Cash':'Bank'} balance</label><input id="b${sx(m)}" type="number" step="any" inputmode="decimal" placeholder="Leave empty to skip"></div>${m==='cash'?`<div><button type="button" class="btn sec sm" data-a="denT">${ic('cash')}Count notes and coins</button><div id="dc" hidden></div></div>`:''}<div class="bp" id="bp${sx(m)}"><div class="pv" id="bv${sx(m)}"></div><div class="rs2" id="br${sx(m)}"><select id="bw${sx(m)}">${REAS.map(r=>`<option>${r}</option>`).join('')}</select><input id="bo${sx(m)}" placeholder="Describe the reason" style="display:none"></div></div>`;
- $('#bal').innerHTML=`<div class="ph"><h2 class="pt">Balance</h2><p class="ps">Expenses are deducted from your balance automatically. Log what you really have now and then, and the app keeps the difference as an adjustment.</p></div>${availCard()}
- <div class="cols2"><div class="card" id="bf"><h2>Log balance</h2><div class="fg"><div><label>Date and time</label><input id="bT" type="datetime-local" value="${bNow}"></div>${fld('cash')}${fld('bank')}<div><label>Note</label><input id="bN" placeholder="Optional"></div><button class="btn lg" data-a="saveB">Save balance</button></div></div>
- <div class="card"><h2>History</h2>${list.length?list.map(brow).join(''):'<div class="empty">No balances logged yet</div>'}</div></div>`;tick();denPanel();bPrev()}
-function bPrev(){const ts=bTs();BM.forEach(m=>{const x=sx(m),v=$('#b'+x).value,box=$('#bp'+x),nm=m==='cash'?'Cash':'Bank';if(v===''||!Number.isFinite(+v)){box.style.display='none';return}box.style.display='block';const r=balAt(m,ts),a=+v;
+/* when entries are added, edited or removed, earlier balance check-ins are re-worked out; changed ones are flagged for the user to check */
+function recalcBal(){BM.forEach(m=>{const L=S.bal.filter(c=>c.mode===m).sort((a,b)=>a.ts-b.ts||(a.id<b.id?-1:1));
+ L.forEach((c,i)=>{const prev=L[i-1]||null;let exp=null,diff=null;
+  if(prev){const pt={date:c.date,ts:c.ts};exp=rnd(prev.amt-S.exp.filter(e=>e.mode===m&&after(e,prev)&&!after(e,pt)).reduce((t,e)=>t+e.amt,0));diff=rnd(c.amt-exp)}
+  const oe=c.exp==null?null:c.exp,od=c.diff==null?null:c.diff;if(exp===oe&&diff===od)return;
+  c.exp=exp;c.diff=diff;
+  if(!prev){c.why='Opening balance';delete c.chk;delete c.was;return}
+  if(!c.chk)c.was=od==null?'open':od;
+  c.chk=1;if(diff!==0&&(!c.why||c.why==='Opening balance'))c.why='Unknown';
+  if(c.was===diff){delete c.chk;delete c.was}})})}
+const isOther=w=>!!w&&!REAS.slice(0,4).includes(w);
+const reasonOpts=w=>REAS.map(r=>`<option${(r.startsWith('Other')?isOther(w):r===w)?' selected':''}>${r}</option>`).join('');
+function notices(){return S.bal.filter(c=>c.chk).sort((a,b)=>a.ts-b.ts).map(c=>{const nm=c.mode==='cash'?'Cash':'Bank';let msg;
+ if(c.was==='open')msg=`This used to be your opening balance. It now follows an earlier balance, so the app compares them and finds a difference of ${c.diff?sgn(c.diff):'none'}.`;
+ else if(c.diff===0)msg=`The difference of ${sgn(c.was)} is now ₹0.`;
+ else if(!c.was)msg=`There is now a difference of ${sgn(c.diff)}.`;
+ else msg=`The difference changed from ${sgn(c.was)} to ${sgn(c.diff)}.`;
+ return`<div class="notice"><div class="nh">${ic('refresh')}Please check this ${nm.toLowerCase()} balance</div><p>${nm} balance of ${fmT(c.ts)}: ${msg} An expense or balance entry was added, changed or removed, so it was recalculated.${c.diff?' Check that the reason is still right.':''}</p>${c.diff?`<div class="rs2"><select id="rv-${c.id}" data-c="rvR" data-v="${c.id}">${reasonOpts(c.why)}</select><input id="rvo-${c.id}" placeholder="Describe the reason" maxlength="120" value="${isOther(c.why)?esc(c.why):''}" style="display:${isOther(c.why)?'':'none'}"></div>`:''}<div class="row" style="margin-top:10px"><button class="btn sm" data-a="rvOk" data-v="${c.id}">${c.diff?'The reason is correct':'Got it'}</button></div></div>`}).join('')}
+const reviewBanner=()=>{const n=S.bal.filter(c=>c.chk).length;return n?`<div class="notice slim"><span>${n} balance ${n===1?'entry needs':'entries need'} a check.</span> <a class="lnk" data-a="tab" data-v="bal">Review</a></div>`:''};
+function applyWhy(id,why){const c=S.bal.find(x=>x.id===id);if(!c)return;if(c.diff)c.why=why;delete c.chk;delete c.was;save();rBal();toast('Balance entry confirmed')}
+C.rvR=(v,t)=>{const id=t.dataset.v,o=byId('rvo-'+id);if(v.startsWith('Other')){o.style.display='';o.focus()}else{o.style.display='none';applyWhy(id,v)}};
+A.rvOk=id=>{const c=S.bal.find(x=>x.id===id);if(!c)return;let why=c.why;if(c.diff){const v=byId('rv-'+id).value;why=v.startsWith('Other')?(byId('rvo-'+id).value.trim()||'Other'):v}applyWhy(id,why)};
+A.edB=id=>{ebal=id;den={};denOpen=false;cashFromCount=false;delete draft.bal;rBal();scrollTo(0,0)};
+A.cnB=()=>{ebal=null;den={};denOpen=false;cashFromCount=false;delete draft.bal;rBal()};
+function rBal(){bNow=nowLocal();const ed=S.bal.find(c=>c.id===ebal);if(ebal&&!ed)ebal=null;const list=S.bal.slice().sort((a,b)=>b.ts-a.ts);
+ const fld=m=>ed&&m!==ed.mode?'':`<div><label class="cb ${sx(m)}" style="margin:0 0 5px">${ic(m)}${m==='cash'?'Cash':'Bank'} balance</label><input id="b${sx(m)}" type="number" step="any" inputmode="decimal" placeholder="Leave empty to skip"></div>${m==='cash'?`<div><button type="button" class="btn sec sm" data-a="denT">${ic('cash')}Count notes and coins</button><div id="dc" hidden></div></div>`:''}<div class="bp" id="bp${sx(m)}"><div class="pv" id="bv${sx(m)}"></div><div class="rs2" id="br${sx(m)}"><select id="bw${sx(m)}">${REAS.map(r=>`<option>${r}</option>`).join('')}</select><input id="bo${sx(m)}" placeholder="Describe the reason" maxlength="120" style="display:none"></div></div>`;
+ $('#bal').innerHTML=`<div class="ph"><h2 class="pt">Balance</h2><p class="ps">Expenses are deducted from your balance automatically. Log what you really have now and then, and the app keeps the difference as an adjustment.</p></div>${notices()}${availCard()}
+ <div class="cols2"><div class="card" id="bf"><h2>${ed?'Edit balance':'Log balance'}</h2><div class="fg"><div><label>Date and time</label><input id="bT" type="datetime-local" value="${ed?localDT(ed.ts):bNow}"></div>${fld('cash')}${fld('bank')}<div><label>Note</label><input id="bN" placeholder="Optional" value="${ed?esc(ed.note||''):''}"></div>${ed?'<div class="row"><button class="btn sp" data-a="saveB">Save changes</button><button class="btn sec" data-a="cnB">Cancel</button></div>':'<button class="btn lg" data-a="saveB">Save balance</button>'}</div></div>
+ <div class="card"><h2>History</h2>${list.length?list.map(brow).join(''):'<div class="empty">No balances logged yet</div>'}</div></div>`;
+ if(ed){const x=sx(ed.mode);$('#b'+x).value=ed.amt;if(ed.diff){const r=REAS.includes(ed.why)?ed.why:'Other (describe)';$('#bw'+x).value=r;if(r.startsWith('Other'))$('#bo'+x).value=ed.why}}
+ tick();denPanel();bPrev()}
+function bPrev(){const ts=bTs();BM.forEach(m=>{const x=sx(m),inp=$('#b'+x);if(!inp)return;const v=inp.value,box=$('#bp'+x),nm=m==='cash'?'Cash':'Bank';if(v===''||!Number.isFinite(+v)){box.style.display='none';return}box.style.display='block';const r=balAt(m,ts,ebal),a=+v;
   if(!r){$('#bv'+x).innerHTML=`${nm}: no earlier balance, so this is saved as your <b>opening balance</b>.`;$('#br'+x).style.display='none'}
   else{const d=rnd(a-r.bal);$('#bv'+x).innerHTML=`${nm}: expected <b>${fm(r.bal)}</b> · you have <b>${fm(a)}</b> · difference <b class="${d<0?'neg':d>0?'pos':''}">${d===0?'none':sgn(d)}</b>`;$('#br'+x).style.display=d!==0?'grid':'none';$('#bo'+x).style.display=$('#bw'+x).value.startsWith('Other')?'':'none'}})}
-A.saveB=()=>{const dv=$('#bT').value;if(!dv)return toast('Pick a date and time');const ts=bTs(),ents=[];
- BM.forEach(m=>{const x=sx(m),v=$('#b'+x).value;if(v===''||!Number.isFinite(+v))return;const a=rnd(+v),r=balAt(m,ts);let exp=null,diff=null,why='Opening balance';
+A.saveB=()=>{const edit=S.bal.find(c=>c.id===ebal),dv=$('#bT').value;if(!dv)return toast('Pick a date and time');const ts=bTs(),ents=[];
+ BM.forEach(m=>{const x=sx(m),inp=$('#b'+x);if(!inp)return;const v=inp.value;if(v===''||!Number.isFinite(+v))return;const a=rnd(+v),r=balAt(m,ts,edit&&edit.id);let exp=null,diff=null,why='Opening balance';
   if(r){exp=rnd(r.bal);diff=rnd(a-exp);why='';if(diff!==0){why=$('#bw'+x).value;if(why.startsWith('Other'))why=$('#bo'+x).value.trim()||'Other'}}
   ents.push({m,a,exp,diff,why,counted:m==='cash'&&cashFromCount})});
  if(!ents.length)return toast('Enter at least one balance');
- const note=$('#bN').value.trim(),cnt=Object.keys(den).filter(k=>den[k]>0&&!denHide.has(k)).map(k=>k+':'+den[k]).join(',');
- const commit=()=>{ents.forEach(e=>S.bal.push({id:uid(),ts,date:dv.slice(0,10),mode:e.m,amt:e.a,exp:e.exp,diff:e.diff,why:e.why,note,...(e.counted&&cnt?{cnt}:{})}));save();rBal();toast('Balance saved')};
- if(ents.some(e=>e.counted))ask('Save this balance?\n'+ents.map(e=>`${e.m==='cash'?'Cash':'Bank'} ${fm(e.a)}${e.counted?' (counted from notes and coins)':''}: ${e.exp==null?'opening balance':'expected '+fm(e.exp)+', difference '+(e.diff?sgn(e.diff)+(e.why?' ('+e.why+')':''):'none')}`).join('\n'),commit,'Yes, save balance');else commit()};
+ const note=$('#bN').value.trim(),cnt=Object.keys(den).filter(k=>den[k]>0&&!denHid().has(k)).map(k=>k+':'+den[k]).join(',');
+ const commit=()=>{if(edit){const e=ents[0],keep=edit.cnt&&e.a===edit.amt;Object.assign(edit,{ts,date:dv.slice(0,10),amt:e.a,exp:e.exp,diff:e.diff,why:e.why,note});delete edit.chk;delete edit.was;if(e.counted&&cnt)edit.cnt=cnt;else if(!keep)delete edit.cnt;toast('Balance updated')}
+  else{ents.forEach(e=>S.bal.push({id:uid(),ts,date:dv.slice(0,10),mode:e.m,amt:e.a,exp:e.exp,diff:e.diff,why:e.why,note,...(e.counted&&cnt?{cnt}:{})}));toast('Balance saved')}
+  den={};denOpen=false;cashFromCount=false;ebal=null;delete draft.bal;save();rBal()};
+ if(ents.some(e=>e.counted))ask((edit?'Save these changes?':'Save this balance?')+'\n'+ents.map(e=>`${e.m==='cash'?'Cash':'Bank'} ${fm(e.a)}${e.counted?' (counted from notes and coins)':''}: ${e.exp==null?'opening balance':'expected '+fm(e.exp)+', difference '+(e.diff?sgn(e.diff)+(e.why?' ('+e.why+')':''):'none')}`).join('\n'),commit,'Yes, save');else commit()};
 A.delB=id=>{const c=S.bal.find(x=>x.id===id);if(c)ask(`Delete this ${c.mode} balance entry (${fm(c.amt)}, ${fmT(c.ts)})? Balances are recalculated from the entry before it.`,()=>{S.bal=S.bal.filter(x=>x.id!==id);save();rBal()})};
 function adjCard(){const r=range(),l=S.bal.filter(c=>c.diff&&(!r||(c.date>=r[0]&&c.date<=r[1]))&&(mf==='all'||c.mode===mf));if(!l.length)return'';const m={};l.forEach(c=>{const k=c.why||'Unknown';(m[k]=m[k]||{n:0,t:0}).n++;m[k].t+=c.diff});
  return`<div class="blk"><h2>Balance adjustments</h2>${Object.keys(m).map(k=>`<div class="lr"><div class="m"><b>${esc(k)}</b><small>${m[k].n} time${m[k].n>1?'s':''}</small></div><b class="${m[k].t<0?'neg':'pos'}">${sgn(m[k].t)}</b></div>`).join('')}<p class="hint" style="margin:10px 0 0">Differences between the balance the app expected and the balance you logged.</p></div>`}
@@ -542,6 +580,16 @@ function bindSearch(sel){const qi=byId(sel.id+"Q"),first=()=>byId(sel.id+"Pick")
   qi.addEventListener("click",()=>{if(!qi.value&&sel.dataset.open!=="1"){sel.dataset.open="1";renderPick(sel)}});
   qi.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const f=first();if(f)f.click()}else if(e.key==="ArrowDown"){const f=first();if(f){e.preventDefault();f.focus()}}})}
 const pickInit=id=>{const s=byId(id);renderPick(s);bindSearch(s)};
+/* ---------- keep half-filled forms when you switch tabs (memory only, gone on refresh) ---------- */
+const draft={},DSEC=['log','bal','itm','grp','syn'];
+['input','change'].forEach(t=>document.addEventListener(t,e=>{const el=e.target;if(!el||!el.id||!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))return;const sec=el.closest('section');if(!sec||!DSEC.includes(sec.id))return;(draft[sec.id]=draft[sec.id]||{})[el.id]=el.type==='checkbox'?el.checked:el.value}));
+function applyDraft(sec){const d=draft[sec],root=byId(sec);if(!d)return;
+ Object.keys(d).forEach(id=>{const el=byId(id);if(!el||!root.contains(el))return;if(el.type==='checkbox')el.checked=d[id];else if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===d[id]))el.value=d[id]}else el.value=d[id]});
+ ['lI','lC','iG','gp'].forEach(id=>{const sel=byId(id);if(sel&&root.contains(sel)){const q=byId(id+'Q');sel.dataset.q=q?q.value:'';renderPick(sel)}});
+ if(sec==='log'){lSync();const u=d.lu;if(u&&[...byId('lu').options].some(o=>o.value===u))byId('lu').value=u;lPrev()}
+ if(sec==='bal')bPrev()}
+const wrapD=(f,sec)=>function(){f.apply(this,arguments);applyDraft(sec)};
+rGrp=wrapD(rGrp,'grp');rItm=wrapD(rItm,'itm');rLog=wrapD(rLog,'log');rBal=wrapD(rBal,'bal');rSyn=wrapD(rSyn,'syn');
 const R={grp:rGrp,itm:rItm,log:rLog,bal:rBal,rec:rRec,syn:rSyn};
 function render(){$$('[data-a=tab]').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));$$('section').forEach(s=>s.classList.toggle('on',s.id===tab));R[tab]()}
 A.tab=v=>{tab=v;render();scrollTo(0,0)};

@@ -76,7 +76,11 @@ Deleted items stay deleted on all devices.
 3. Now and then (for example every evening) open **Balance** and enter what you really have. The app shows what it *expected*, and the **difference** is saved as an adjustment with a reason: Unknown, Money added, Unlogged expenses, Moved between cash and bank, or your own text.
 4. The balance you log becomes the new starting point, so later expenses are deducted from it. Every entry is kept in the history with its date and time. Deleting an entry goes back to the one before it.
 
-**Counting cash:** on the Balance tab press **Count notes and coins**, then enter how many of each note and coin you have (or use the + and − buttons). The counted total fills the Cash balance box and the app shows the expected amount and the difference straight away. Nothing is saved until you press **Save balance** and confirm the summary. Use **Show or hide notes and coins** to remove ones you rarely see, such as the ₹2,000 note; that choice is remembered on the device. The breakdown is kept in the balance history.
+**Counting cash:** on the Balance tab press **Count notes and coins**, then enter how many of each note and coin you have (or use the + and − buttons). The counted total fills the Cash balance box and the app shows the expected amount and the difference straight away. Nothing is saved until you press **Save balance** and confirm the summary. Use **Show or hide notes and coins** to remove ones you rarely see, such as the ₹2,000 note; that choice is saved with your data, so it is remembered permanently and shared between your devices when sync is on. The breakdown is kept in the balance history.
+
+**Editing and back-dated entries:** every saved balance has an edit (pencil) button. If you later add, change or delete an expense or balance entry dated earlier, the app works the earlier balance entries out again. Any entry whose difference changed shows a notice at the top of the Balance tab (and a small banner on the Log tab) saying what changed. Pick the reason again, or press **The reason is correct**, and the notice goes away. Choosing a different reason in the list also clears it.
+
+**Drafts:** text you have typed in a tab (Log, Items, Groups, Balance, Sync) stays there when you move to another tab and come back. It is only kept in memory, so refreshing the page clears it.
 
 Records shows a **Balance adjustments** card that adds up the differences per reason for the selected period.
 
