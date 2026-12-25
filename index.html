@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DGw0ot4MHkCqI0KS9h5nebxwUzYsHJbz4Pcu9x38b8I='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0YIOwBCYWSeDSKTNHGRkqqTr00wPUduWuibmPWY5jw0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Expenses"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Expense Tracker</title>
@@ -230,9 +230,10 @@ const fmtD=(x,o)=>pd(x).toLocaleDateString('en-IN',o||{day:'numeric',month:'shor
 function plabel(){const r=range();if(!r)return'All time';if(rMode==='day')return fmtD(anchor);if(rMode==='month')return pd(anchor).toLocaleDateString('en-IN',{month:'long',year:'numeric'});if(rMode==='year')return String(pd(anchor).getFullYear());
  if(rMode==='week'){const a=pd(r[0]),b=pd(r[1]);return a.getMonth()===b.getMonth()?`${a.getDate()}–${fmtD(r[1])}`:`${fmtD(r[0],{day:'numeric',month:'short'})} – ${fmtD(r[1])}`}return`${fmtD(r[0])} – ${fmtD(r[1])}`}
 const byName=(a,b)=>a.name.localeCompare(b.name),byNew=(a,b)=>(b.t||0)-(a.t||0)||S.exp.indexOf(b)-S.exp.indexOf(a),byDateNew=(a,b)=>a.date<b.date?1:a.date>b.date?-1:byNew(a,b);
+let eexp=null;
 const colOf=e=>e.col?S.col.find(c=>c.id===e.col):null;
 const colInfo=c=>{const l=S.exp.filter(e=>e.col===c.id);return l.length?`${l.length} ${l.length===1?'entry':'entries'}, ${fm(sum(l))}`:'No entries yet'};
-const erow=(e,o)=>`<div class="er"><span class="mi ${e.mode}">${ic(e.mode)}</span><div class="m"><div class="l1"><b>${esc(elabel(e))}</b>${e.q?`<span class="qty">${fq(e.q,e.f)}</span>`:''}<i class="ld"></i><b class="am">${fm(e.amt)}</b></div><small>${esc(path(ecat(e)))}${o!=='c'&&colOf(e)?`<span class="ctag">${esc(colOf(e).name)}</span>`:''}${e.note&&itm(e.item)?`<em>${esc(e.note)}</em>`:''}</small></div>${o==='c'?`<button class="iconbtn sm2" data-a="colRm" data-v="${e.id}" aria-label="Remove from collection" title="Remove from collection">${ic('x')}</button>`:`<button class="iconbtn sm2 dgc" data-a="del" data-v="${e.id}" aria-label="Delete expense" title="Delete">${ic('trash')}</button>`}</div>`;
+const erow=(e,o)=>`<div class="er"><span class="mi ${e.mode}">${ic(e.mode)}</span><div class="m"><div class="l1"><b>${esc(elabel(e))}</b>${e.q?`<span class="qty">${fq(e.q,e.f)}</span>`:''}<i class="ld"></i><b class="am">${fm(e.amt)}</b></div><small>${esc(path(ecat(e)))}${o!=='c'&&colOf(e)?`<span class="ctag">${esc(colOf(e).name)}</span>`:''}${e.note&&itm(e.item)?`<em>${esc(e.note)}</em>`:''}</small></div><button class="iconbtn sm2" data-a="edE" data-v="${e.id}" aria-label="Edit expense" title="Edit">${ic('edit')}</button>${o==='c'?`<button class="iconbtn sm2" data-a="colRm" data-v="${e.id}" aria-label="Remove from collection" title="Remove from collection">${ic('x')}</button>`:`<button class="iconbtn sm2 dgc" data-a="del" data-v="${e.id}" aria-label="Delete expense" title="Delete">${ic('trash')}</button>`}</div>`;
 let tab='log',rv='sum',rMode='month',anchor=today(),cf=today(),cu=today(),mf='all',cur=null,eg=null,ei=null,lm='cash',ld=today(),gpl='',igl='';
 const A={},C={};
 function range(){const a=pd(anchor);if(rMode==='all')return null;if(rMode==='day')return[anchor,anchor];
@@ -279,25 +280,34 @@ A.edI=v=>{ei=v;delete draft.itm;rItm();scrollTo(0,0)};A.cnI=()=>{ei=null;delete 
 const _delI=id=>{const i=itm(id);S.exp.forEach(e=>{if(e.item===id){e.cat=i.g||null;e.nm=i.name;delete e.item}});S.items=S.items.filter(x=>x.id!==id);save();rItm()};
 A.delI=id=>{const i=itm(id);if(i)ask(`Delete the item "${i.name}"? Its past expenses stay in your records.`,()=>_delI(id))};
 
-function rLog(){const t=today(),mo=S.exp.filter(e=>e.date.startsWith(t.slice(0,7))),mt=sum(mo),mc=cashSum(mo);
- $('#log').innerHTML=`<div class="lw"><div class="ph"><h2 class="pt">Log expense</h2></div>${reviewBanner()}
+function rLog(){const ed=S.exp.find(e=>e.id===eexp);if(eexp&&!ed)eexp=null;const t=today(),mo=S.exp.filter(e=>e.date.startsWith(t.slice(0,7))),mt=sum(mo),mc=cashSum(mo);
+ $('#log').innerHTML=`<div class="lw"><div class="ph"><h2 class="pt">Log expense</h2></div>${editBanner()}${reviewBanner()}
  ${availCard(`<div><span class="k">Spent today</span><b class="num">${fm(sum(S.exp.filter(e=>e.date===t)))}</b></div>`)}
  <div class="card" id="lf"><div class="amtw"><span class="rs">₹</span><input id="la" class="amt" type="number" min="0" step="any" inputmode="decimal" placeholder="0" aria-label="Amount paid"></div><div class="fg">${S.items.length?'':'<p class="hint" style="margin:0">No items yet. Add your items first, then log what you spent on them.</p>'}
  <div><label>Item</label><select id="lI" data-c="lI" hidden><option value="">— Choose an item —</option>${S.items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select><input id="lIQ" type="search" placeholder="Search saved items…" autocomplete="off" aria-label="Search saved items"><div class="pickwrap" id="lIPick"></div></div>
  <div class="f2" id="lQ"><div><label>Quantity</label><input id="lq" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 2"></div><div><label>Unit</label><select id="lu"></select></div></div>
  <div class="pv" id="lp"></div>
  <div><label>Paid by</label><div class="pay" id="lm"><button data-a="lm" data-v="cash" class="${lm==='cash'?'on':''}">${ic('cash')}Cash</button><button data-a="lm" data-v="bank" class="${lm==='bank'?'on':''}">${ic('bank')}Bank</button></div></div>
- <div class="f2"><div><label>Date</label><input id="ld" type="date" value="${ld}"></div><div><label>Note</label><input id="ln" placeholder="Optional"></div></div>${S.col.length?`<div><label>Collection (optional)</label><select id="lC" hidden><option value="">None</option>${S.col.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><input id="lCQ" type="search" placeholder="Search collections…" autocomplete="off" aria-label="Search collections"><div class="pickwrap" id="lCPick"></div></div>`:''}
- <button class="btn lg" data-a="addE">Save expense</button></div></div></div>`;pickInit('lI');if(byId('lC'))pickInit('lC');lSync();tick()}
+ <div class="f2"><div><label>Date</label><input id="ld" type="date" value="${ed?ed.date:ld}"></div><div><label>Note</label><input id="ln" placeholder="Optional"></div></div>${S.col.length?`<div><label>Collection (optional)</label><select id="lC" hidden><option value="">None</option>${S.col.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><input id="lCQ" type="search" placeholder="Search collections…" autocomplete="off" aria-label="Search collections"><div class="pickwrap" id="lCPick"></div></div>`:''}
+ ${ed?'<div class="row"><button class="btn sp" data-a="addE">Save changes</button><button class="btn sec" data-a="cnE">Cancel</button></div>':'<button class="btn lg" data-a="addE">Save expense</button>'}</div></div></div>`;
+ if(ed){byId('lI').value=ed.item&&itm(ed.item)?ed.item:'';if(byId('lC'))byId('lC').value=ed.col&&S.col.some(c=>c.id===ed.col)?ed.col:'';byId('la').value=ed.amt;byId('ln').value=ed.note||''}
+ pickInit('lI');if(byId('lC'))pickInit('lC');lSync();
+ if(ed){const i=itm(byId('lI').value);if(i&&ed.q&&ed.f===U[i.un][0]){byId('lu').value=i.un;byId('lq').value=+(ed.q/U[i.un][1]).toFixed(4)}lPrev()}
+ tick()}
 function lSync(){const i=itm($('#lI').value);$('#lu').innerHTML=i?FU[U[i.un][0]].map(u=>`<option value="${u}"${u===i.un?' selected':''}>${UL[u]}</option>`).join(''):'';lPrev()}
 function lPrev(){const i=itm($('#lI').value),a=+$('#la').value,q=+$('#lq').value;let h=i?esc(path(i.g)):'Choose an item to see its group';
  if(i&&q>0&&a>0){const[f,m]=U[$('#lu').value],b=q*m,p=f==='n'?a/b:a/b*1000;h+=`<br>${fq(b,f)} for ${fm(a)} → <b>${fm(p)}/${f==='w'?'kg':f==='v'?'L':'unit'}</b>`}$('#lp').innerHTML=h}
 A.lm=v=>{lm=v;$$('#lm button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))};
-A.addE=()=>{const i=itm($('#lI').value);if(!i)return toast('Choose an item first');const a=+$('#la').value;if(!(a>0))return toast('Enter the amount paid');
- const q=+$('#lq').value,e={id:uid(),amt:a,date:$('#ld').value||today(),mode:lm,note:$('#ln').value.trim(),item:i.id,nm:i.name,cat:i.g||null,t:Date.now()};
- if(q>0){const[f,m]=U[$('#lu').value];e.f=f;e.q=q*m}
- if(byId('lC')&&byId('lC').value)e.col=byId('lC').value;
+A.addE=()=>{const ex0=S.exp.find(e=>e.id===eexp),i=itm($('#lI').value);if(!i&&!(ex0&&!ex0.item))return toast('Choose an item first');const a=+$('#la').value;if(!(a>0))return toast('Enter the amount paid');
+ const q=+$('#lq').value,e=ex0||{id:uid(),t:Date.now()};
+ Object.assign(e,{amt:a,date:$('#ld').value||today(),mode:lm,note:$('#ln').value.trim()});
+ if(i){Object.assign(e,{item:i.id,nm:i.name,cat:i.g||null});delete e.q;delete e.f;if(q>0){const[f,m]=U[$('#lu').value];e.f=f;e.q=q*m}}
+ const cv=byId('lC');if(cv){if(cv.value)e.col=cv.value;else delete e.col}
+ if(ex0){eexp=null;delete draft.log;save();toast('Expense updated');A.tab('rec');return}
  ld=e.date;S.exp.push(e);delete draft.log;save();rLog();toast('Expense saved')};
+A.edE=id=>{const e=S.exp.find(x=>x.id===id);if(!e)return;eexp=id;lm=e.mode;delete draft.log;A.tab('log')};
+A.cnE=()=>{eexp=null;delete draft.log;A.tab('rec')};
+const editBanner=()=>{const e=S.exp.find(x=>x.id===eexp);return e?`<div class="notice slim"><span>Editing the entry from ${fmtD(e.date)}.</span> <a class="lnk" data-a="cnE">Cancel</a></div>`:''};
 const _del=id=>{S.exp=S.exp.filter(e=>e.id!==id);save();render()};
 A.del=id=>{const e=S.exp.find(x=>x.id===id);if(e)ask(`Delete this expense (${elabel(e)}, ${fm(e.amt)} on ${e.date})?`,()=>_del(id))};C.lI=lSync;
 
@@ -490,9 +500,9 @@ const DEN_DEFAULT=['n2000','c20'];
 function denHid(){const r=S.pref.find(p=>p.id==='den');if(r)return new Set(r.hide.split(',').filter(Boolean));try{const v=JSON.parse(localStorage.getItem('xt-den')||'null');if(Array.isArray(v))return new Set(v.filter(k=>DEN.some(d=>d[0]===k)))}catch(e){}return new Set(DEN_DEFAULT)}
 function setDenHid(h){let r=S.pref.find(p=>p.id==='den');if(!r){r={id:'den',hide:''};S.pref.push(r)}r.hide=[...h].join(',');save()}
 let den={},denOpen=false,cashFromCount=false;
-const denVis=()=>{const h=denHid();return DEN.filter(d=>!h.has(d[0]))},denTotal=()=>denVis().reduce((t,d)=>t+(den[d[0]]||0)*d[2],0);
-const fmtCnt=c=>String(c).split(',').map(p=>{const[k,n]=p.split(':'),d=DEN.find(x=>x[0]===k);return d&&n?`${n} × ${d[1]}`:''}).filter(Boolean).join(', ');
-function denHtml(){const row=d=>`<div class="dr"><span class="dl">${d[1]}</span><div class="stp"><button type="button" class="iconbtn" data-a="denM" data-v="${d[0]}" aria-label="One less ${d[1]}">−</button><input data-den="${d[0]}" type="number" min="0" step="1" inputmode="numeric" value="${den[d[0]]||0}" aria-label="Number of ${d[1]}s"><button type="button" class="iconbtn" data-a="denP" data-v="${d[0]}" aria-label="One more ${d[1]}">+</button></div><b class="dsub" id="ds-${d[0]}">${fm((den[d[0]]||0)*d[2])}</b></div>`;
+const denVis=()=>{const h=denHid();return DEN.filter(d=>!h.has(d[0])||den[d[0]]>0)},denTotal=()=>denVis().reduce((t,d)=>t+(den[d[0]]||0)*d[2],0);
+const parseCnt=c=>String(c).split(',').reduce((o,p)=>{const[k,n]=p.split(':');if(DEN.some(d=>d[0]===k)&&+n>0)o[k]=Math.floor(+n);return o},{}),fmtCnt=c=>String(c).split(',').map(p=>{const[k,n]=p.split(':'),d=DEN.find(x=>x[0]===k);return d&&n?`${n} × ${d[1]}`:''}).filter(Boolean).join(', ');
+function denHtml(){const row=d=>`<div class="dr"><span class="dl">${d[1]}</span><div class="stp"><button type="button" class="iconbtn" data-a="denM" data-v="${d[0]}" aria-label="One less ${d[1]}">−</button><input data-den="${d[0]}" type="number" min="0" step="1" inputmode="numeric" value="${den[d[0]]||''}" placeholder="0" aria-label="Number of ${d[1]}s"><button type="button" class="iconbtn" data-a="denP" data-v="${d[0]}" aria-label="One more ${d[1]}">+</button></div><b class="dsub" id="ds-${d[0]}">${fm((den[d[0]]||0)*d[2])}</b></div>`;
  const grp=(t,k)=>{const l=denVis().filter(d=>d[0][0]===k);return l.length?`<div class="dgrp">${t}</div>${l.map(row).join('')}`:''};
  return`<div class="dcp"><div class="row"><b>Count notes and coins</b><span class="sp"></span><button type="button" class="btn sec sm" data-a="denC">Clear</button></div>${grp('Notes','n')}${grp('Coins','c')}<div class="dtot"><span>Counted total</span><b class="num" id="dtv">${fm(denTotal())}</b></div><p class="hint" style="margin:6px 0 0">The total fills the cash balance above. Nothing is saved until you press Save balance and confirm.</p><details class="dset"><summary>Show or hide notes and coins</summary><div class="chkgrid">${(h=>DEN.map(d=>`<label><input type="checkbox" data-dv="${d[0]}"${h.has(d[0])?'':' checked'}>${d[1]}</label>`).join(''))(denHid())}</div></details></div>`}
 function denSync(){const t=denTotal(),bc=byId('bc');(draft.bal=draft.bal||{}).bc=t>0?String(t):(cashFromCount?'':bc.value);byId('dtv').textContent=fm(t);if(t>0)bc.value=String(t);else if(cashFromCount)bc.value='';cashFromCount=t>0;bPrev()}
@@ -501,7 +511,7 @@ function denPanel(){const el=byId('dc');if(!el)return;el.innerHTML=denHtml();el.
  el.oninput=e=>{const k=e.target.dataset&&e.target.dataset.den;if(!k)return;den[k]=Math.max(0,Math.floor(+e.target.value||0));denUpdate(k)};
  el.onchange=e=>{const k=e.target.dataset&&e.target.dataset.dv;if(!k)return;const h=denHid();if(e.target.checked)h.delete(k);else{h.add(k);den[k]=0}setDenHid(h);denPanel();el.querySelector('details').open=true;denSync()}}
 A.denT=(v,b)=>{denOpen=!denOpen;denPanel();b.innerHTML=ic('cash')+(denOpen?'Hide the counter':'Count notes and coins')};
-A.denM=k=>{den[k]=Math.max(0,(den[k]||0)-1);document.querySelector(`[data-den="${k}"]`).value=den[k];denUpdate(k)};
+A.denM=k=>{den[k]=Math.max(0,(den[k]||0)-1);document.querySelector(`[data-den="${k}"]`).value=den[k]||'';denUpdate(k)};
 A.denP=k=>{den[k]=(den[k]||0)+1;document.querySelector(`[data-den="${k}"]`).value=den[k];denUpdate(k)};
 A.denC=()=>{den={};denPanel();denSync()};
 /* when entries are added, edited or removed, earlier balance check-ins are re-worked out; changed ones are flagged for the user to check */
@@ -526,7 +536,7 @@ const reviewBanner=()=>{const n=S.bal.filter(c=>c.chk).length;return n?`<div cla
 function applyWhy(id,why){const c=S.bal.find(x=>x.id===id);if(!c)return;if(c.diff)c.why=why;delete c.chk;delete c.was;save();rBal();toast('Balance entry confirmed')}
 C.rvR=(v,t)=>{const id=t.dataset.v,o=byId('rvo-'+id);if(v.startsWith('Other')){o.style.display='';o.focus()}else{o.style.display='none';applyWhy(id,v)}};
 A.rvOk=id=>{const c=S.bal.find(x=>x.id===id);if(!c)return;let why=c.why;if(c.diff){const v=byId('rv-'+id).value;why=v.startsWith('Other')?(byId('rvo-'+id).value.trim()||'Other'):v}applyWhy(id,why)};
-A.edB=id=>{ebal=id;den={};denOpen=false;cashFromCount=false;delete draft.bal;rBal();scrollTo(0,0)};
+A.edB=id=>{const c=S.bal.find(x=>x.id===id);ebal=id;den=c&&c.cnt?parseCnt(c.cnt):{};denOpen=!!(c&&c.cnt);cashFromCount=!!(c&&c.cnt);delete draft.bal;rBal();scrollTo(0,0)};
 A.cnB=()=>{ebal=null;den={};denOpen=false;cashFromCount=false;delete draft.bal;rBal()};
 function rBal(){bNow=nowLocal();const ed=S.bal.find(c=>c.id===ebal);if(ebal&&!ed)ebal=null;const list=S.bal.slice().sort((a,b)=>b.ts-a.ts);
  const fld=m=>ed&&m!==ed.mode?'':`<div><label class="cb ${sx(m)}" style="margin:0 0 5px">${ic(m)}${m==='cash'?'Cash':'Bank'} balance</label><input id="b${sx(m)}" type="number" step="any" inputmode="decimal" placeholder="Leave empty to skip"></div>${m==='cash'?`<div><button type="button" class="btn sec sm" data-a="denT">${ic('cash')}Count notes and coins</button><div id="dc" hidden></div></div>`:''}<div class="bp" id="bp${sx(m)}"><div class="pv" id="bv${sx(m)}"></div><div class="rs2" id="br${sx(m)}"><select id="bw${sx(m)}">${REAS.map(r=>`<option>${r}</option>`).join('')}</select><input id="bo${sx(m)}" placeholder="Describe the reason" maxlength="120" style="display:none"></div></div>`;
@@ -543,7 +553,7 @@ A.saveB=()=>{const edit=S.bal.find(c=>c.id===ebal),dv=$('#bT').value;if(!dv)retu
   if(r){exp=rnd(r.bal);diff=rnd(a-exp);why='';if(diff!==0){why=$('#bw'+x).value;if(why.startsWith('Other'))why=$('#bo'+x).value.trim()||'Other'}}
   ents.push({m,a,exp,diff,why,counted:m==='cash'&&cashFromCount})});
  if(!ents.length)return toast('Enter at least one balance');
- const note=$('#bN').value.trim(),cnt=Object.keys(den).filter(k=>den[k]>0&&!denHid().has(k)).map(k=>k+':'+den[k]).join(',');
+ const note=$('#bN').value.trim(),cnt=Object.keys(den).filter(k=>den[k]>0).map(k=>k+':'+den[k]).join(',');
  const commit=()=>{if(edit){const e=ents[0],keep=edit.cnt&&e.a===edit.amt;Object.assign(edit,{ts,date:dv.slice(0,10),amt:e.a,exp:e.exp,diff:e.diff,why:e.why,note});delete edit.chk;delete edit.was;if(e.counted&&cnt)edit.cnt=cnt;else if(!keep)delete edit.cnt;toast('Balance updated')}
   else{ents.forEach(e=>S.bal.push({id:uid(),ts,date:dv.slice(0,10),mode:e.m,amt:e.a,exp:e.exp,diff:e.diff,why:e.why,note,...(e.counted&&cnt?{cnt}:{})}));toast('Balance saved')}
   den={};denOpen=false;cashFromCount=false;ebal=null;delete draft.bal;save();rBal()};
