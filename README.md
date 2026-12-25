@@ -80,6 +80,8 @@ Deleted items stay deleted on all devices.
 
 **Editing and back-dated entries:** every saved balance has an edit (pencil) button. If you later add, change or delete an expense or balance entry dated earlier, the app works the earlier balance entries out again. Any entry whose difference changed shows a notice at the top of the Balance tab (and a small banner on the Log tab) saying what changed. Pick the reason again, or press **The reason is correct**, and the notice goes away. Choosing a different reason in the list also clears it.
 
+**Writing about an expense:** the Log form has a **Write about this expense** box (up to 500 characters, line breaks kept). The text is shown under the entry in Records → Entries and in collection reports, and you can change it later with the pencil button.
+
 **Editing an expense:** in **Records → Entries** (and inside a collection) every entry has a pencil button. It opens the Log form filled in with that entry, so you can change the amount, item, quantity, date, paid-by, note or collection and press **Save changes**. Balances that depend on it are recalculated and flagged for a check if needed. Editing a saved balance also brings back its note and coin counts.
 
 **Drafts:** text you have typed in a tab (Log, Items, Groups, Balance, Sync) stays there when you move to another tab and come back. It is only kept in memory, so refreshing the page clears it.

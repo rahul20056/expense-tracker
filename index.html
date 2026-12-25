@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0YIOwBCYWSeDSKTNHGRkqqTr00wPUduWuibmPWY5jw0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4TLSW3T4sUFFeA1l+OaqoIFIhH1u1vCJwbjDm47oIRk='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Expenses"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Expense Tracker</title>
@@ -127,6 +127,8 @@ svg text{fill:var(--ink);font-weight:700}
 .notice{border:1px solid var(--cash);background:color-mix(in srgb,var(--cash) 9%,var(--sf));border-radius:12px;padding:14px 16px;margin-bottom:16px}.notice p{margin:0;font-size:14px}.notice .nh{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:6px}
 .notice.slim{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;font-size:14px}.notice .rs2{margin-top:10px}
 .er .m,.lr .m{overflow-wrap:anywhere}.er .m .l1{flex-wrap:wrap}.dline{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;margin-top:6px;font-size:14px}.dline b{font:600 16px var(--s);flex:none}.dline span{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+.en{margin-top:5px;padding-left:9px;border-left:2px solid var(--ln);font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{resize:vertical;min-height:84px;line-height:1.45}
 .er.ed{background:var(--soft);border-radius:8px;padding-left:8px;padding-right:4px}
 .ctag{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:11.5px;font-weight:600}
 button.lr{width:100%;background:none;border:0;border-bottom:1px solid var(--ln);text-align:left;font:inherit;color:inherit;cursor:pointer}button.lr:hover{background:var(--sf2)}button.lr .am{margin-right:4px}
@@ -189,7 +191,7 @@ function cleanRec(c,r){if(!r||typeof r!=='object'||!sid(r.id))return null;const 
  else if(c==='pref'){o.hide=cs(r.hide,200).split(',').filter(k=>/^[nc]\d{1,4}$/.test(k)).join(',')}
  else if(c==='col'){o.name=cs(r.name)}
  else if(c==='bal'){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))||!(+r.ts>0))return null;Object.assign(o,{ts:cn(r.ts,4e12),date:String(r.date),mode:r.mode==='bank'?'bank':'cash',amt:cs2(r.amt),why:cs(r.why,120),note:cs(r.note,200)});if(r.cnt)o.cnt=cs(r.cnt,200).replace(/[^nc0-9:,]/g,'');o.exp=r.exp==null?null:cs2(r.exp);o.diff=r.diff==null?null:cs2(r.diff);if(r.chk)o.chk=1;if(r.was==='open')o.was='open';else if(r.was!=null&&r.was!=='')o.was=cs2(r.was)}
- else{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date)))return null;Object.assign(o,{amt:cn(r.amt,1e9),date:String(r.date),mode:r.mode==='bank'?'bank':'cash',note:cs(r.note,200),cat:sid(r.cat)});if(sid(r.item))o.item=String(r.item);if(r.nm)o.nm=cs(r.nm);if(+r.t>0)o.t=cn(r.t,4e12);if(sid(r.col))o.col=String(r.col);if(+r.q>0&&['w','v','n'].includes(r.f)){o.f=r.f;o.q=cn(r.q,1e9)}}
+ else{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date)))return null;Object.assign(o,{amt:cn(r.amt,1e9),date:String(r.date),mode:r.mode==='bank'?'bank':'cash',note:cs(r.note,500),cat:sid(r.cat)});if(sid(r.item))o.item=String(r.item);if(r.nm)o.nm=cs(r.nm);if(+r.t>0)o.t=cn(r.t,4e12);if(sid(r.col))o.col=String(r.col);if(+r.q>0&&['w','v','n'].includes(r.f)){o.f=r.f;o.q=cn(r.q,1e9)}}
  if(r.u!==undefined)o.u=cn(r.u,4e12);return o}
 function cleanDel(d){const o={};if(d&&typeof d==='object')Object.keys(d).forEach(k=>{const v=d[k];if(/^(groups|items|exp|bal|col|pref):[A-Za-z0-9_.:-]{1,64}$/.test(k)&&v&&typeof v==='object'&&/^(core|\d{4}-\d{2})$/.test(String(v.f))&&Number.isFinite(+v.t))o[k]={t:+v.t,f:String(v.f)}});return o}
 const cleanState=o=>{o=o||{};const r={del:cleanDel(o.del)};COLS.forEach(c=>{r[c]=(Array.isArray(o[c])?o[c]:[]).map(x=>cleanRec(c,x)).filter(Boolean)});return r};
@@ -233,7 +235,7 @@ const byName=(a,b)=>a.name.localeCompare(b.name),byNew=(a,b)=>(b.t||0)-(a.t||0)|
 let eexp=null;
 const colOf=e=>e.col?S.col.find(c=>c.id===e.col):null;
 const colInfo=c=>{const l=S.exp.filter(e=>e.col===c.id);return l.length?`${l.length} ${l.length===1?'entry':'entries'}, ${fm(sum(l))}`:'No entries yet'};
-const erow=(e,o)=>`<div class="er"><span class="mi ${e.mode}">${ic(e.mode)}</span><div class="m"><div class="l1"><b>${esc(elabel(e))}</b>${e.q?`<span class="qty">${fq(e.q,e.f)}</span>`:''}<i class="ld"></i><b class="am">${fm(e.amt)}</b></div><small>${esc(path(ecat(e)))}${o!=='c'&&colOf(e)?`<span class="ctag">${esc(colOf(e).name)}</span>`:''}${e.note&&itm(e.item)?`<em>${esc(e.note)}</em>`:''}</small></div><button class="iconbtn sm2" data-a="edE" data-v="${e.id}" aria-label="Edit expense" title="Edit">${ic('edit')}</button>${o==='c'?`<button class="iconbtn sm2" data-a="colRm" data-v="${e.id}" aria-label="Remove from collection" title="Remove from collection">${ic('x')}</button>`:`<button class="iconbtn sm2 dgc" data-a="del" data-v="${e.id}" aria-label="Delete expense" title="Delete">${ic('trash')}</button>`}</div>`;
+const erow=(e,o)=>`<div class="er"><span class="mi ${e.mode}">${ic(e.mode)}</span><div class="m"><div class="l1"><b>${esc(elabel(e))}</b>${e.q?`<span class="qty">${fq(e.q,e.f)}</span>`:''}<i class="ld"></i><b class="am">${fm(e.amt)}</b></div><small>${esc(path(ecat(e)))}${o!=='c'&&colOf(e)?`<span class="ctag">${esc(colOf(e).name)}</span>`:''}</small>${e.note&&(itm(e.item)||e.nm)?`<div class="en">${esc(e.note)}</div>`:''}</div><button class="iconbtn sm2" data-a="edE" data-v="${e.id}" aria-label="Edit expense" title="Edit">${ic('edit')}</button>${o==='c'?`<button class="iconbtn sm2" data-a="colRm" data-v="${e.id}" aria-label="Remove from collection" title="Remove from collection">${ic('x')}</button>`:`<button class="iconbtn sm2 dgc" data-a="del" data-v="${e.id}" aria-label="Delete expense" title="Delete">${ic('trash')}</button>`}</div>`;
 let tab='log',rv='sum',rMode='month',anchor=today(),cf=today(),cu=today(),mf='all',cur=null,eg=null,ei=null,lm='cash',ld=today(),gpl='',igl='';
 const A={},C={};
 function range(){const a=pd(anchor);if(rMode==='all')return null;if(rMode==='day')return[anchor,anchor];
@@ -288,7 +290,8 @@ function rLog(){const ed=S.exp.find(e=>e.id===eexp);if(eexp&&!ed)eexp=null;const
  <div class="f2" id="lQ"><div><label>Quantity</label><input id="lq" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 2"></div><div><label>Unit</label><select id="lu"></select></div></div>
  <div class="pv" id="lp"></div>
  <div><label>Paid by</label><div class="pay" id="lm"><button data-a="lm" data-v="cash" class="${lm==='cash'?'on':''}">${ic('cash')}Cash</button><button data-a="lm" data-v="bank" class="${lm==='bank'?'on':''}">${ic('bank')}Bank</button></div></div>
- <div class="f2"><div><label>Date</label><input id="ld" type="date" value="${ed?ed.date:ld}"></div><div><label>Note</label><input id="ln" placeholder="Optional"></div></div>${S.col.length?`<div><label>Collection (optional)</label><select id="lC" hidden><option value="">None</option>${S.col.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><input id="lCQ" type="search" placeholder="Search collections…" autocomplete="off" aria-label="Search collections"><div class="pickwrap" id="lCPick"></div></div>`:''}
+ <div><label>Date</label><input id="ld" type="date" value="${ed?ed.date:ld}"></div>
+ <div><label>Write about this expense (optional)</label><textarea id="ln" rows="3" maxlength="500" placeholder="Where, why, who with, anything you want to remember"></textarea></div>${S.col.length?`<div><label>Collection (optional)</label><select id="lC" hidden><option value="">None</option>${S.col.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><input id="lCQ" type="search" placeholder="Search collections…" autocomplete="off" aria-label="Search collections"><div class="pickwrap" id="lCPick"></div></div>`:''}
  ${ed?'<div class="row"><button class="btn sp" data-a="addE">Save changes</button><button class="btn sec" data-a="cnE">Cancel</button></div>':'<button class="btn lg" data-a="addE">Save expense</button>'}</div></div></div>`;
  if(ed){byId('lI').value=ed.item&&itm(ed.item)?ed.item:'';if(byId('lC'))byId('lC').value=ed.col&&S.col.some(c=>c.id===ed.col)?ed.col:'';byId('la').value=ed.amt;byId('ln').value=ed.note||''}
  pickInit('lI');if(byId('lC'))pickInit('lC');lSync();
